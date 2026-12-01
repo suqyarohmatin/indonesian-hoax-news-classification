@@ -1034,7 +1034,9 @@ Dengan demikian, tahapan Data Preparation telah dilakukan dan data siap digunaka
 
 ## 6. MODELING [M + O]
 
-Tahap modeling dilakukan untuk membangun model klasifikasi berita hoaks berbahasa Indonesia menggunakan pendekatan Machine Learning dan Deep Learning. Pada tahap ini, model pertama yang digunakan adalah **Multinomial Naive Bayes** sebagai baseline model. Model ini digunakan sebagai pembanding awal untuk mengetahui kemampuan klasifikasi berdasarkan fitur teks yang telah direpresentasikan menggunakan TF-IDF.
+Tahap modeling dilakukan untuk membangun model klasifikasi berita hoaks berbahasa Indonesia menggunakan pendekatan Machine Learning dan Deep Learning. Pada tahap ini, Multinomial Naive Bayes digunakan sebagai baseline model untuk mengetahui kemampuan awal klasifikasi berdasarkan fitur teks yang telah direpresentasikan menggunakan TF-IDF.
+
+Model baseline digunakan sebagai pembanding sebelum menerapkan model lanjutan, yaitu Linear Support Vector Machine (SVM). Kedua model menggunakan dataset, pembagian data, dan representasi fitur yang sama agar hasil evaluasi dapat dibandingkan secara lebih adil.
 
 ### 6.1 Model 1 — Baseline Model
 
@@ -1046,60 +1048,114 @@ Tahap modeling dilakukan untuk membangun model klasifikasi berita hoaks berbahas
 
 Multinomial Naive Bayes merupakan algoritma klasifikasi probabilistik yang menggunakan Teorema Bayes untuk menentukan kelas suatu data berdasarkan probabilitas kemunculan fitur terhadap masing-masing kelas.
 
-Model ini bekerja dengan menghitung probabilitas suatu dokumen termasuk ke dalam kategori tertentu berdasarkan fitur kata yang terdapat di dalam dokumen tersebut. Pada proyek ini, fitur teks berita direpresentasikan menggunakan metode TF-IDF dengan 20.000 fitur dan kombinasi unigram serta bigram.
+Model ini menghitung probabilitas suatu dokumen termasuk ke dalam kategori tertentu berdasarkan fitur kata yang terdapat di dalam dokumen tersebut.
 
-Multinomial Naive Bayes menggunakan asumsi bahwa setiap fitur bersifat independen terhadap fitur lainnya dengan mempertimbangkan kelas yang diprediksi. Untuk menghindari probabilitas bernilai nol ketika terdapat fitur yang belum pernah muncul pada suatu kelas, digunakan teknik smoothing melalui parameter alpha.
+Pada proyek ini, Multinomial Naive Bayes digunakan untuk mengklasifikasikan judul berita ke dalam dua kategori, yaitu berita valid (0) dan berita hoaks (1). Fitur teks direpresentasikan menggunakan metode TF-IDF dengan 20.000 fitur dan kombinasi unigram serta bigram.
+
+Multinomial Naive Bayes menggunakan asumsi bahwa setiap fitur bersifat independen secara kondisional terhadap fitur lainnya apabila kelas telah diketahui. Untuk menghindari probabilitas bernilai nol pada fitur tertentu, digunakan teknik additive smoothing melalui parameter `alpha`.
 
 **Alasan Pemilihan:**
 
-Multinomial Naive Bayes dipilih sebagai baseline karena memiliki proses training yang relatif cepat, sederhana, dan sesuai untuk permasalahan klasifikasi teks. Model ini dapat digunakan sebagai pembanding awal sebelum menerapkan algoritma yang lebih kompleks, seperti Support Vector Machine dan Long Short-Term Memory.
+Multinomial Naive Bayes dipilih sebagai baseline karena memiliki proses training yang relatif cepat, sederhana, dan sesuai untuk permasalahan klasifikasi teks.
 
-Selain itu, model ini mendukung penggunaan fitur TF-IDF sehingga dapat dimanfaatkan untuk mengklasifikasikan judul berita ke dalam dua kategori, yaitu berita valid dan berita hoaks.
+Model ini digunakan sebagai pembanding awal untuk mengetahui kemampuan dasar pendekatan probabilistik dalam membedakan berita valid dan berita hoaks sebelum dibandingkan dengan algoritma yang lebih kompleks, seperti Linear Support Vector Machine (SVM).
+
+Selain itu, model ini dapat menggunakan representasi TF-IDF sehingga dapat dimanfaatkan untuk mengklasifikasikan judul berita berdasarkan fitur kata yang terdapat di dalamnya.
 
 #### 6.1.2 Hypothesis Space & Inductive Bias [M]
 
-- **Model Family / Arsitektur:**
+**Model Family / Arsitektur:**
 
-  Probabilistic Generative Model dengan pendekatan Naive Bayes untuk klasifikasi teks multivariat berbasis distribusi multinomial.
+Multinomial Naive Bayes termasuk dalam keluarga *Probabilistic Generative Model*, yaitu model yang memperkirakan probabilitas suatu kelas berdasarkan distribusi fitur yang terdapat pada data.
 
-- **Hypothesis Space:**
+**Hypothesis Space:**
 
-  Himpunan distribusi probabilitas yang digunakan untuk memprediksi kelas berita berdasarkan probabilitas prior kelas dan probabilitas fitur terhadap kelas tersebut. Model memilih kelas dengan probabilitas posterior paling tinggi.
+Hypothesis space merupakan kumpulan kemungkinan model atau fungsi yang digunakan untuk memetakan input menjadi output klasifikasi.
 
-  Secara matematis, prediksi dilakukan dengan:
+Pada Multinomial Naive Bayes, hypothesis space berupa kumpulan distribusi probabilitas yang digunakan untuk memperkirakan hubungan antara fitur kata dan kategori berita. Model menentukan kelas berdasarkan probabilitas posterior tertinggi.
 
-  \[
-  \hat{y} = \arg\max_c P(c)\prod_j P(x_j|c)^{x_j}
-  \]
+Secara matematis, prediksi dapat dituliskan sebagai:
 
-  Keterangan:
-  - \(P(c)\): probabilitas suatu kelas.
-  - \(P(x_j|c)\): probabilitas fitur ke-j terhadap kelas tertentu.
-  - \(x_j\): bobot fitur dari representasi TF-IDF.
+\[
+\hat{c}=\arg\max_{c\in\{0,1\}}
+\left[
+\log P(c)+\sum_{j=1}^{V}x_j\log P(w_j|c)
+\right]
+\]
 
-- **Inductive Bias / Asumsi:**
+Keterangan:
 
-  1. Setiap fitur kata dianggap independen secara kondisional terhadap fitur lainnya apabila kelas telah diketahui.
-  2. Dokumen direpresentasikan sebagai kumpulan fitur kata tanpa mempertimbangkan urutan kata secara langsung.
-  3. Probabilitas fitur terhadap kelas dapat digunakan untuk menentukan kategori berita.
-  4. Penggunaan Laplace smoothing membantu menghindari probabilitas nol pada fitur tertentu.
+- \(\hat{c}\): kelas hasil prediksi.
+- \(c\): kategori berita, yaitu valid atau hoaks.
+- \(P(c)\): probabilitas awal suatu kelas.
+- \(P(w_j|c)\): probabilitas fitur kata ke-j terhadap kelas tertentu.
+- \(x_j\): bobot fitur kata berdasarkan TF-IDF.
+- \(V\): jumlah seluruh fitur kata.
 
-- **Implikasi terhadap Dataset:**
+**Inductive Bias / Asumsi:**
 
-  Asumsi Multinomial Naive Bayes sesuai untuk eksperimen awal pada dataset berita berbahasa Indonesia karena data telah diubah menjadi representasi numerik menggunakan TF-IDF.
+1. **Conditional Independence:** setiap fitur kata dianggap independen secara kondisional terhadap fitur lainnya apabila kelas berita telah diketahui.
+2. **Bag-of-Words Representation:** model menggunakan fitur kata sebagai dasar klasifikasi dan tidak secara langsung memahami urutan kata seperti model berbasis sequence.
+3. **Probabilistic Classification:** keputusan klasifikasi didasarkan pada perbandingan probabilitas posterior setiap kelas.
+4. **Additive Smoothing:** penggunaan parameter `alpha` membantu menghindari probabilitas nol pada fitur yang tidak muncul dalam kelas tertentu.
 
-  Meskipun hubungan antar kata dalam sebuah kalimat sebenarnya dapat saling bergantung, pendekatan Naive Bayes tetap dapat digunakan sebagai baseline yang sederhana dan efisien. Penggunaan unigram dan bigram pada TF-IDF juga membantu merepresentasikan kata tunggal maupun kombinasi dua kata.
+**Implikasi terhadap Dataset:**
+
+Asumsi Multinomial Naive Bayes sesuai digunakan sebagai pendekatan awal pada dataset berita berbahasa Indonesia karena judul berita telah diubah menjadi representasi numerik menggunakan TF-IDF.
+
+Meskipun hubungan antarkata dalam sebuah kalimat sebenarnya dapat saling bergantung, pendekatan Naive Bayes tetap dapat digunakan sebagai baseline yang sederhana dan efisien.
+
+Penggunaan unigram dan bigram pada TF-IDF juga membantu merepresentasikan kata tunggal maupun kombinasi dua kata sebagai fitur dalam proses klasifikasi.
 
 #### 6.1.3 Implementasi (Ringkas) [M]
 
-Implementasi Multinomial Naive Bayes dilakukan menggunakan library Scikit-learn. Dataset yang digunakan merupakan hasil preprocessing dari notebook sebelumnya, sehingga proses pembagian data dan transformasi TF-IDF tetap menggunakan konfigurasi yang sama dengan eksperimen SVM.
+Implementasi Multinomial Naive Bayes dilakukan menggunakan library Scikit-learn. Dataset yang digunakan merupakan hasil preprocessing dari notebook sebelumnya.
+
+Fitur yang digunakan dalam proses klasifikasi adalah **judul berita (`Title`)**, bukan keseluruhan isi artikel.
+
+Tahapan preprocessing yang dilakukan meliputi:
+
+1. Cleaning dan lowercasing judul berita.
+2. Penghapusan judul duplikat.
+3. Pembagian dataset menjadi training, validation, dan testing.
+4. Undersampling hanya pada data training.
+5. Stopword removal menggunakan Sastrawi dengan mempertahankan kata negasi.
+6. Stemming menggunakan Sastrawi.
+7. Transformasi teks menggunakan TF-IDF.
 
 **Konfigurasi TF-IDF:**
+
 - `max_features = 20000`
 - `ngram_range = (1, 2)`
 - `sublinear_tf = True`
 
-**Implementasi model:**
+**Pembagian Dataset:**
+
+Pembagian data awal dilakukan menggunakan rasio 70% training, 15% validation, dan 15% testing dengan stratified splitting.
+
+| Jenis Data | Jumlah Data |
+|---|---:|
+| Training sebelum undersampling | 21.897 |
+| Validation | 4.692 |
+| Testing | 4.693 |
+| **Total data awal** | **31.282** |
+
+Setelah pembagian data, dilakukan undersampling pada data training untuk menyamakan jumlah kelas valid dan hoaks.
+
+| Jenis Data | Jumlah Data Setelah Proses |
+|---|---:|
+| Training setelah undersampling | 14.478 |
+| Validation (tidak diubah) | 4.692 |
+| Testing (tidak diubah) | 4.693 |
+
+Distribusi kelas training setelah undersampling terdiri dari:
+
+- Valid (0): 7.239 data.
+- Hoaks (1): 7.239 data.
+
+**Implementasi Model:**
+
+Model Multinomial Naive Bayes dibangun menggunakan konfigurasi baseline berikut:
 
 ```python
 from sklearn.naive_bayes import MultinomialNB
@@ -1122,19 +1178,15 @@ y_val_pred_nb = nb_model.predict(
 )
 ```
 
-Pembagian dataset yang digunakan:
+**Dimensi Matriks Fitur TF-IDF:**
 
-| Jenis Data | Jumlah Data |
-|---|---:|
-| Training | 21.897 |
-| Validation | 4.692 |
-| Testing | 4.693 |
-| **Total** | **31.282** |
+Matriks fitur TF-IDF menggunakan 20.000 fitur dengan rincian:
 
-Matriks fitur TF-IDF memiliki 20.000 fitur dengan rincian:
-- Training: 21.897 × 20.000
+- Training: 14.478 × 20.000
 - Validation: 4.692 × 20.000
 - Testing: 4.693 × 20.000
+
+TF-IDF hanya di-fit pada data training, sedangkan data validation dan testing menggunakan transformasi dari vectorizer yang sama.
 
 #### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi [O]
 
@@ -1142,7 +1194,7 @@ Matriks fitur TF-IDF memiliki 20.000 fitur dengan rincian:
 
 Multinomial Naive Bayes melakukan estimasi probabilitas kelas dan probabilitas fitur berdasarkan data training. Prediksi ditentukan berdasarkan probabilitas posterior terbesar.
 
-Dalam proses estimasi probabilitas fitur, digunakan teknik additive smoothing untuk menghindari probabilitas nol. Teknik ini dikendalikan melalui parameter alpha.
+Dalam proses estimasi probabilitas fitur, digunakan teknik additive smoothing untuk menghindari probabilitas nol. Teknik ini dikendalikan melalui parameter `alpha`.
 
 Berbeda dengan model yang menggunakan gradient descent, Multinomial Naive Bayes tidak melakukan optimasi iteratif menggunakan optimizer seperti Adam atau SGD. Parameter probabilitas model dihitung berdasarkan distribusi fitur dan kelas pada data training.
 
@@ -1157,37 +1209,44 @@ nb_model = MultinomialNB(
 
 | Parameter | Nilai | Keterangan |
 |---|---|---|
-| `alpha` | 1.0 | Menggunakan additive/Laplace smoothing |
-| `fit_prior` | True | Probabilitas prior kelas dihitung dari data training |
-| `class_prior` | None | Prior kelas tidak ditentukan secara manual |
+| `alpha` | 1.0 | Menggunakan additive/Laplace smoothing. |
+| `fit_prior` | True | Probabilitas prior kelas dihitung dari data training. |
+| `class_prior` | None | Prior kelas tidak ditentukan secara manual. |
 
 **Proses Training:**
 
-Model dilatih menggunakan data training yang telah ditransformasikan ke dalam bentuk TF-IDF. Berdasarkan hasil eksekusi notebook, proses training menghasilkan:
-- Jumlah fitur: 20.000
-- Jumlah kelas: 2, yaitu 0 dan 1
-- Training time: 0,0337 detik
+Model dilatih menggunakan data training yang telah melalui proses undersampling dan transformasi TF-IDF.
 
-Pada tahap ini, parameter model masih menggunakan konfigurasi baseline dengan `alpha=1.0`. Belum dilakukan pencarian hyperparameter secara sistematis sehingga konfigurasi ini digunakan sebagai hasil awal untuk perbandingan model.
+Berdasarkan hasil eksekusi notebook terbaru, proses training menghasilkan:
 
-#### 6.1.5 Hasil Awal [O → P]
+- Jumlah fitur: 20.000.
+- Jumlah kelas: 2, yaitu 0 dan 1.
+- Alpha: 1.0.
+- Fit prior: True.
+- Training time: **0,0177 detik**.
+
+Pada tahap ini, model menggunakan konfigurasi baseline dengan `alpha=1.0` tanpa pencarian hyperparameter secara sistematis. Konfigurasi tersebut digunakan sebagai hasil awal untuk perbandingan dengan model lanjutan.
+
+Waktu training merupakan hasil pengukuran pada satu kali eksekusi notebook dan dapat berbeda bergantung pada lingkungan komputasi.
+
+#### 6.1.5 Hasil Evaluasi Awal [O → P]
 
 Evaluasi awal Multinomial Naive Bayes dilakukan menggunakan validation set yang berjumlah 4.692 data. Evaluasi ini bertujuan mengetahui kemampuan awal model dalam membedakan berita valid dan berita hoaks sebelum dilakukan evaluasi akhir menggunakan test set.
 
 **Hasil Accuracy:**
 
-- Accuracy: 0,9397
-- Accuracy dalam persentase: **93,97%**
-- Training Time: **0,0337 detik**
+- Accuracy: 0,9403.
+- Accuracy dalam persentase: **94,03%**.
+- Training Time: **0,0177 detik**.
 
 **Classification Report:**
 
 | Kelas | Precision | Recall | F1-Score | Support |
 |---|---:|---:|---:|---:|
-| Non-Hoaks | 0,9304 | 0,9834 | 0,9562 | 3.141 |
-| Hoaks | 0,9621 | 0,8511 | 0,9032 | 1.551 |
-| **Macro Average** | **0,9463** | **0,9173** | **0,9297** | **4.692** |
-| **Weighted Average** | **0,9409** | **0,9397** | **0,9387** | **4.692** |
+| Non-Hoaks | 0,9601 | 0,9503 | 0,9552 | 3.141 |
+| Hoaks | 0,9015 | 0,9201 | 0,9107 | 1.551 |
+| **Macro Average** | **0,9308** | **0,9352** | **0,9329** | **4.692** |
+| **Weighted Average** | **0,9407** | **0,9403** | **0,9405** | **4.692** |
 
 **Confusion Matrix:**
 
@@ -1195,21 +1254,51 @@ Hasil confusion matrix pada validation set menunjukkan:
 
 | Keterangan | Prediksi Non-Hoaks | Prediksi Hoaks |
 |---|---:|---:|
-| Aktual Non-Hoaks | 3.089 | 52 |
-| Aktual Hoaks | 231 | 1.320 |
+| Aktual Non-Hoaks | 2.985 | 156 |
+| Aktual Hoaks | 124 | 1.427 |
 
-Berdasarkan confusion matrix tersebut, model berhasil mengklasifikasikan 3.089 berita valid dan 1.320 berita hoaks dengan benar. Sementara itu, terdapat 52 berita valid yang salah diklasifikasikan sebagai hoaks dan 231 berita hoaks yang salah diklasifikasikan sebagai berita valid.
+Berdasarkan confusion matrix tersebut, model berhasil mengklasifikasikan 2.985 berita valid dan 1.427 berita hoaks dengan benar.
+
+Sementara itu, terdapat 156 berita valid yang salah diklasifikasikan sebagai hoaks (*False Positive*) dan 124 berita hoaks yang salah diklasifikasikan sebagai berita valid (*False Negative*).
 
 **Analisis Hasil Awal:**
 
-Berdasarkan hasil evaluasi pada validation set, model Multinomial Naive Bayes memperoleh accuracy sebesar **93,97%**. Pada kelas hoaks, model menghasilkan precision sebesar **96,21%**, yang menunjukkan bahwa sebagian besar berita yang diprediksi sebagai hoaks memang termasuk dalam kategori hoaks. Sementara itu, nilai recall sebesar **85,11%** menunjukkan bahwa model berhasil mengidentifikasi sebagian besar berita hoaks, meskipun masih terdapat sejumlah data yang belum terdeteksi dengan benar.
+Berdasarkan hasil evaluasi pada validation set, model Multinomial Naive Bayes memperoleh accuracy sebesar **94,03%**.
 
-Berdasarkan confusion matrix, terdapat **1.320 berita hoaks** yang berhasil diklasifikasikan dengan benar, sedangkan **231 berita hoaks** salah diklasifikasikan sebagai berita valid. Selain itu, terdapat 52 berita valid yang salah diprediksi sebagai hoaks. Hasil tersebut menunjukkan bahwa model memiliki ketepatan prediksi hoaks yang tinggi, tetapi masih perlu ditingkatkan dalam mengenali seluruh berita yang sebenarnya termasuk kategori hoaks.
+Pada kelas hoaks, model menghasilkan precision sebesar **90,15%**, yang menunjukkan ketepatan prediksi ketika model mengklasifikasikan suatu berita sebagai hoaks. Sementara itu, nilai recall sebesar **92,01%** menunjukkan kemampuan model dalam mengenali berita yang sebenarnya termasuk kategori hoaks.
 
-Jika dibandingkan dengan model Linear Support Vector Machine (SVM), Multinomial Naive Bayes memiliki nilai precision kelas hoaks yang lebih tinggi, yaitu 96,21% dibandingkan 94,95%. Namun, Linear SVM memperoleh hasil yang lebih baik pada accuracy, recall, dan F1-Score. Linear SVM mencatat accuracy sebesar 95,76%, recall sebesar 92,07%, dan F1-Score sebesar 93,49%, sedangkan Multinomial Naive Bayes memperoleh masing-masing 93,97%, 85,11%, dan 90,32%.
+Nilai F1-score kelas hoaks sebesar **91,07%** menunjukkan keseimbangan antara precision dan recall dalam mengklasifikasikan berita hoaks.
 
-Dari segi waktu pelatihan, Multinomial Naive Bayes membutuhkan waktu sekitar **0,0337 detik**, sehingga menunjukkan proses training yang relatif cepat. Secara keseluruhan, Multinomial Naive Bayes mampu memberikan performa awal yang baik dan memenuhi fungsinya sebagai baseline model. Meskipun demikian, berdasarkan hasil evaluasi validation set, Linear SVM menunjukkan kemampuan klasifikasi yang lebih baik secara keseluruhan, terutama dalam mengenali berita hoaks. Hasil perbandingan ini selanjutnya dapat digunakan sebagai dasar untuk mengevaluasi model lanjutan pada tahap berikutnya.
+Berdasarkan confusion matrix, terdapat 1.427 berita hoaks yang berhasil diklasifikasikan dengan benar, sedangkan 124 berita hoaks salah diklasifikasikan sebagai berita valid. Selain itu, terdapat 156 berita valid yang salah diprediksi sebagai hoaks.
 
+Hasil tersebut menunjukkan bahwa Multinomial Naive Bayes mampu memberikan performa awal yang baik sebagai model baseline. Namun, model masih menghasilkan kesalahan klasifikasi pada kedua kategori berita sehingga diperlukan pembandingan dengan model lainnya.
+
+**Perbandingan dengan Linear Support Vector Machine (SVM):**
+
+Berdasarkan hasil eksperimen terbaru pada validation set, perbandingan performa kedua model adalah sebagai berikut:
+
+| Metrik | Multinomial Naive Bayes | Linear SVM |
+|---|---:|---:|
+| Accuracy | 94,03% | 95,38% |
+| Precision Hoaks | 90,15% | 91,48% |
+| Recall Hoaks | 92,01% | 94,84% |
+| F1-Score Hoaks | 91,07% | 93,13% |
+
+Berdasarkan tabel tersebut, Linear SVM memperoleh hasil lebih tinggi dibandingkan Multinomial Naive Bayes pada seluruh metrik yang ditampilkan.
+
+Linear SVM menghasilkan accuracy sebesar 95,38%, sedangkan Multinomial Naive Bayes memperoleh 94,03%. Pada kelas hoaks, Linear SVM juga menghasilkan precision sebesar 91,48%, recall sebesar 94,84%, dan F1-score sebesar 93,13%.
+
+Dengan demikian, Linear SVM menunjukkan performa klasifikasi yang lebih baik pada eksperimen validation set terbaru. Sementara itu, Multinomial Naive Bayes tetap berfungsi sebagai baseline model yang digunakan untuk memberikan gambaran awal kemampuan klasifikasi sebelum menerapkan algoritma lanjutan.
+
+Hasil perbandingan ini masih merupakan evaluasi pada validation set. Evaluasi akhir terhadap data testing diperlukan untuk menilai kemampuan generalisasi model.
+
+**Catatan Keterbatasan Dataset:**
+
+Dataset memiliki keterkaitan yang kuat antara sumber berita dan label. Data valid berasal dari CNN, Kompas, dan Tempo, sedangkan data hoaks berasal dari TurnBackHoax.
+
+Kondisi tersebut berpotensi menyebabkan model mempelajari karakteristik sumber berita, bukan hanya pola yang berkaitan dengan kebenaran suatu berita.
+
+Oleh karena itu, hasil evaluasi perlu diinterpretasikan berdasarkan karakteristik dataset yang digunakan dan belum dapat dianggap sebagai bukti bahwa model mampu memverifikasi kebenaran berita secara independen dari berbagai sumber.
 
 
 ### 6.2 Model 2 — ML / Advanced Model
