@@ -236,11 +236,11 @@ LSTM dipilih karena sesuai untuk data teks yang memiliki karakteristik sekuensia
 
 [Indonesian Fact and Hoax Political News - Kaggle](https://www.kaggle.com/datasets/linkgish/indonesian-fact-and-hoax-political-news)
 
-Dataset yang digunakan merupakan gabungan empat kumpulan data berita berbahasa Indonesia, yaitu CNN Indonesia, Kompas, Tempo, dan TurnBackHoax.
+Dataset yang digunakan dalam proyek ini merupakan gabungan empat kumpulan data berita berbahasa Indonesia, yaitu CNN Indonesia, Kompas, Tempo, dan TurnBackHoax.
 
-File dataset yang digunakan berasal dari folder `Cleaned` di dalam arsip ZIP.
+File dataset yang digunakan berasal dari folder `Cleaned` di dalam arsip ZIP. Setiap file Excel dibaca menggunakan library Pandas, kemudian digabungkan menjadi satu DataFrame.
 
-Penggabungan dilakukan menggunakan bahasa Python dengan library Pandas. Setiap dataset diberikan kolom tambahan bernama `source` untuk menunjukkan asal sumber berita.
+Pada proses penggabungan, setiap dataset diberikan kolom tambahan bernama `source` untuk menunjukkan asal sumber berita. Kolom tersebut digunakan untuk memudahkan pemeriksaan distribusi data berdasarkan sumber dan label klasifikasi.
 
 ### Proses Penggabungan Dataset
 
@@ -248,31 +248,14 @@ Empat file Excel yang digunakan:
 
 | Sumber Dataset | Nama File |
 |---|---|
-| CNN | `dataset_cnn_10k_cleaned.xlsx` |
+| CNN Indonesia | `dataset_cnn_10k_cleaned.xlsx` |
 | Kompas | `dataset_kompas_4k_cleaned.xlsx` |
 | Tempo | `dataset_tempo_6k_cleaned.xlsx` |
 | TurnBackHoax | `dataset_turnbackhoax_10_cleaned.xlsx` |
 
 Penggabungan dilakukan menggunakan fungsi `pd.concat()` setelah seluruh file Excel berhasil dibaca.
 
-Implementasi:
-
-```python
-# Membuka ZIP dan membaca setiap file Excel
-with zipfile.ZipFile(ZIP_PATH, 'r') as zip_file:
-    for nama_sumber, nama_file in file_dataset.items():
-        file_excel = zip_file.open(nama_file)
-        data_sumber = pd.read_excel(file_excel)
-
-        # Menambahkan nama sumber dataset
-        data_sumber['source'] = nama_sumber
-        list_data.append(data_sumber)
-
-# Menggabungkan empat dataset
-data = pd.concat(list_data, ignore_index=True)
-```
-
-Hasil penggabungan menghasilkan 31.353 baris dan 13 kolom.
+Hasil penggabungan menghasilkan **31.353 baris dan 13 kolom**.
 
 ### Distribusi Dataset Awal
 
@@ -289,7 +272,7 @@ Hasil penggabungan menghasilkan 31.353 baris dan 13 kolom.
 | Komponen | Keterangan |
 |---|---|
 | Jumlah baris awal | 31.353 |
-| Jumlah kolom | 13 kolom |
+| Jumlah kolom setelah penggabungan | 13 kolom |
 | Format file | XLSX |
 | Bahasa | Indonesia |
 | Jenis data | Teks dan metadata |
@@ -301,11 +284,13 @@ Hasil penggabungan menghasilkan 31.353 baris dan 13 kolom.
 
 Dataset termasuk data teks tidak terstruktur (*unstructured text*) karena informasi utamanya berupa judul dan isi artikel. Selain itu, dataset memiliki beberapa kolom metadata seperti waktu publikasi, penulis, tag, URL, dan sumber berita.
 
-> **Catatan sumber:** Seluruh data valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data hoaks berasal dari TurnBackHoax. Kondisi tersebut menunjukkan adanya keterkaitan yang kuat antara sumber dataset dan label klasifikasi sehingga berpotensi menimbulkan source bias.
+> **Catatan sumber:** Seluruh data valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data hoaks berasal dari TurnBackHoax. Kondisi tersebut menunjukkan adanya keterkaitan yang sangat kuat antara sumber dataset dan label klasifikasi sehingga berpotensi menimbulkan source bias.
 
 ## 4.2 Deskripsi Fitur
 
-Setelah seluruh dataset digabungkan, terdapat 13 kolom. Berikut deskripsi kolom berdasarkan hasil penggabungan dataset:
+Setelah empat dataset digabungkan, terdapat 13 kolom dengan tipe data yang berbeda-beda.
+
+Berikut deskripsi kolom berdasarkan hasil penggabungan dataset:
 
 | Nama Fitur | Tipe Data | Deskripsi |
 |---|---|---|
@@ -328,6 +313,7 @@ Setelah seluruh dataset digabungkan, terdapat 13 kolom. Berikut deskripsi kolom 
 Pada tahap awal dilakukan penyederhanaan dataset dengan membuat kolom sementara bernama `text_clean`.
 
 Kolom tersebut dibuat berdasarkan ketersediaan data dengan urutan:
+
 1. Menggunakan `text_new` apabila tersedia, kemudian mengisi nilai kosong menggunakan `FullText`.
 2. Menggunakan `Clean Narasi` apabila `text_new` tidak tersedia, kemudian mengisi nilai kosong menggunakan `FullText`.
 3. Menggunakan `FullText` apabila kolom sebelumnya tidak tersedia.
@@ -340,12 +326,16 @@ keep_cols = ['Title', 'Timestamp', 'text_clean', 'hoax']
 data = data[keep_cols].copy()
 ```
 
-Namun, pada pemodelan akhir, kolom `text_clean` tidak digunakan dan dihapus. Fitur yang digunakan hanya judul berita (`Title`) dan target klasifikasi (`hoax`).
+Hasil penyederhanaan menghasilkan dataset dengan empat kolom, yaitu `Title`, `Timestamp`, `text_clean`, dan `hoax`.
+
+Namun, pada tahap pemodelan akhir, kolom `text_clean` tidak digunakan dan dihapus. Fitur yang digunakan hanya judul berita (`Title`) dan label klasifikasi (`hoax`).
 
 ### Fitur yang Digunakan untuk Pemodelan
 
-- `Title`: Judul berita sebagai fitur input (X).
-- `hoax`: Label klasifikasi sebagai target (y).
+Fitur yang digunakan dalam proses klasifikasi adalah:
+
+- `Title`: Judul berita sebagai variabel input (X).
+- `hoax`: Label klasifikasi sebagai variabel target (y).
 
 Dengan demikian, model menggunakan judul berita saja sebagai input, bukan gabungan judul dan isi artikel.
 
@@ -354,6 +344,8 @@ Dengan demikian, model menggunakan judul berita saja sebagai input, bukan gabung
 ### 4.3.1 Missing Values
 
 Berdasarkan hasil pemeriksaan awal setelah empat dataset digabungkan, ditemukan beberapa nilai kosong pada sejumlah kolom.
+
+Hasil pemeriksaan missing values:
 
 | Nama Kolom | Jumlah Missing Values |
 |---|---:|
@@ -373,15 +365,33 @@ Berdasarkan hasil pemeriksaan awal setelah empat dataset digabungkan, ditemukan 
 
 Nilai kosong pada kolom `Title` perlu ditangani karena kolom tersebut merupakan fitur utama yang digunakan dalam proses klasifikasi.
 
-Setelah kolom inti dipilih, pemeriksaan menunjukkan terdapat 21 nilai kosong pada `Title`, 21 pada `Timestamp`, dan 27 pada `text_clean`.
+Setelah dilakukan penyederhanaan dataset, pemeriksaan menunjukkan terdapat nilai kosong sebagai berikut:
 
-Penanganan missing values difokuskan pada kolom `Title` dengan menghapus baris yang tidak memiliki judul berita.
+| Nama Kolom | Missing Values |
+|---|---:|
+| `Title` | 21 |
+| `Timestamp` | 21 |
+| `text_clean` | 27 |
+| `hoax` | 0 |
+
+Penanganan missing values dilakukan dengan menghapus baris yang tidak memiliki judul berita menggunakan fungsi `dropna()` pada kolom `Title`.
+
+Setelah proses tersebut, hasil pemeriksaan menunjukkan:
+
+| Nama Kolom | Sisa Missing Values |
+|---|---:|
+| `Title` | 0 |
+| `Timestamp` | 0 |
+| `text_clean` | 6 |
+| `hoax` | 0 |
+
+Enam nilai kosong pada `text_clean` tetap ada karena kolom tersebut tidak digunakan dalam pemodelan akhir. Kolom `text_clean` kemudian dihapus sebelum proses data splitting.
 
 ### 4.3.2 Duplicate Data
 
-Pemeriksaan duplikasi dilakukan setelah proses penghapusan penanda kategori dan lowercasing pada judul berita.
+Pemeriksaan duplikasi dilakukan berdasarkan kesamaan judul berita setelah proses penghapusan penanda kategori dan lowercasing pada judul.
 
-Pemeriksaan dilakukan berdasarkan kesamaan nilai pada kolom `Title`.
+Pemeriksaan dilakukan menggunakan kolom `Title` untuk mengetahui judul yang muncul lebih dari satu kali.
 
 Hasil pemeriksaan menunjukkan:
 
@@ -391,27 +401,31 @@ Hasil pemeriksaan menunjukkan:
 
 Sebelum penghapusan, dilakukan pemeriksaan konflik label untuk memastikan judul yang sama tidak memiliki label berbeda.
 
-Karena tidak ditemukan konflik label, data duplikat dihapus menggunakan fungsi `drop_duplicates()` dengan parameter `subset=['Title']` dan `keep='first'`.
+Hasil pemeriksaan menunjukkan tidak ditemukan judul yang sama dengan label berbeda. Oleh karena itu, penghapusan data duplikat dilakukan menggunakan fungsi `drop_duplicates()` dengan parameter `subset=['Title']` dan `keep='first'`.
 
 Hasilnya, jumlah data berkurang dari 31.332 menjadi 31.282 baris.
 
-### 4.3.3 Outliers
+Dengan demikian, setelah proses penghapusan, tidak ditemukan lagi judul duplikat maupun konflik label berdasarkan pemeriksaan yang dilakukan.
 
-Pemeriksaan karakteristik panjang judul dilakukan melalui visualisasi Boxplot berdasarkan jumlah kata pada kolom `Title`.
+### 4.3.3 Pemeriksaan Variasi Panjang Judul
 
-Visualisasi tersebut digunakan untuk melihat variasi panjang judul berita berdasarkan kategori valid dan hoaks.
+Pemeriksaan variasi panjang judul dilakukan untuk mengetahui karakteristik jumlah kata pada judul berita berdasarkan kategori valid dan hoaks.
 
-Terdapat sejumlah judul yang memiliki jumlah kata lebih tinggi dibandingkan sebagian besar data lainnya.
+Pemeriksaan dilakukan dengan menghitung jumlah kata pada kolom `Title`, kemudian memisahkan data berdasarkan label 0 dan 1.
 
-Data tersebut tetap dipertahankan karena panjang judul yang berbeda tidak secara otomatis menunjukkan bahwa data tersebut salah atau tidak valid.
+Hasil perhitungan divisualisasikan menggunakan Boxplot untuk membandingkan distribusi panjang judul pada kedua kategori.
 
-Pada notebook tidak dilakukan perhitungan IQR maupun penghapusan data berdasarkan outlier.
+Berdasarkan hasil visualisasi, terdapat variasi jumlah kata pada judul berita valid maupun hoaks. Beberapa judul memiliki jumlah kata lebih tinggi dibandingkan sebagian besar data lainnya.
+
+Pemeriksaan ini hanya digunakan untuk mengetahui karakteristik panjang judul. Pada notebook tidak dilakukan perhitungan IQR maupun penghapusan data berdasarkan outlier.
+
+Data tetap dipertahankan karena perbedaan panjang judul tidak secara otomatis menunjukkan bahwa data tersebut salah atau tidak valid.
 
 ### 4.3.4 Imbalanced Data
 
-Berdasarkan distribusi label awal, jumlah data berita valid lebih banyak dibandingkan data berita hoaks.
+Berdasarkan pemeriksaan awal, jumlah berita valid lebih banyak dibandingkan jumlah berita hoaks.
 
-Distribusi label sebelum cleaning:
+Distribusi label sebelum proses cleaning:
 
 | Kelas | Jumlah | Persentase |
 |---|---:|---:|
@@ -427,9 +441,11 @@ Setelah proses cleaning, distribusi label menjadi:
 | Hoaks (1) | 10.342 | 33,06% |
 | **Total** | **31.282** | **100%** |
 
-Distribusi tersebut menunjukkan bahwa dataset memiliki ketidakseimbangan kelas dengan perbandingan sekitar 2:1.
+Distribusi tersebut menunjukkan bahwa dataset memiliki ketidakseimbangan kelas (*imbalanced data*) dengan perbandingan sekitar 2:1. Kelas valid merupakan kelas mayoritas, sedangkan kelas hoaks merupakan kelas minoritas.
 
-Untuk menangani kondisi tersebut, pada proses pemodelan dilakukan penyeimbangan kelas menggunakan undersampling yang hanya diterapkan pada data training. Data validation dan testing tetap menggunakan distribusi aslinya.
+Kondisi tersebut perlu diperhatikan dalam proses pemodelan agar model tidak terlalu cenderung memprediksi kelas mayoritas.
+
+Untuk menangani kondisi tersebut, pada tahap Data Preparation dilakukan penyeimbangan kelas menggunakan teknik undersampling yang hanya diterapkan pada data training. Data validation dan testing tetap mempertahankan distribusi kelas aslinya.
 
 ### 4.3.5 Noise dan Kualitas Data
 
@@ -437,56 +453,72 @@ Teks berita yang berasal dari beberapa sumber memiliki kemungkinan perbedaan for
 
 Selain itu, terdapat perbedaan gaya penulisan antara artikel berita dari portal berita dan artikel pemeriksaan fakta dari TurnBackHoax.
 
-Pada pemeriksaan judul TurnBackHoax ditemukan beberapa penanda kategori seperti:
+Pada pemeriksaan judul TurnBackHoax ditemukan beberapa penanda kategori yang terdapat pada awal judul berita.
 
-- `[SALAH]`
-- `[BENAR]`
-- `[HOAX]`
-- `[KLARIFIKASI]`
-- `[DISINFORMASI]`
-- `[BERITA]`
-- `[FALSE]`
-- `[EDUKASI]`
+Hasil pemeriksaan sepuluh penanda kategori teratas:
 
-Hasil pemeriksaan menunjukkan bahwa terdapat 425 judul dengan penanda `[BENAR]`, meskipun seluruh data TurnBackHoax diberikan label 1 atau hoaks.
+| Penanda Kategori | Jumlah |
+|---|---:|
+| SALAH | 8.025 |
+| BENAR | 425 |
+| HOAX | 394 |
+| KLARIFIKASI | 318 |
+| DISINFORMASI | 184 |
+| BERITA | 175 |
+| FALSE | 129 |
+| EDUKASI | 42 |
+| Top 5 | 34 |
+| ACARA | 15 |
 
-Kondisi tersebut menunjukkan adanya kemungkinan ketidaksesuaian antara penanda kategori dengan label yang digunakan.
+Hasil pemeriksaan menunjukkan terdapat 425 judul dengan penanda `[BENAR]`, meskipun seluruh data TurnBackHoax diberikan label `hoax = 1`.
+
+Kondisi tersebut menunjukkan adanya potensi ketidaksesuaian antara penanda kategori pada judul dengan label klasifikasi yang diberikan pada dataset.
+
+Penanda kategori seperti `[SALAH]`, `[BENAR]`, `[HOAX]`, `[KLARIFIKASI]`, dan `[DISINFORMASI]` berpotensi memberikan petunjuk langsung mengenai kategori berita kepada model.
 
 Oleh karena itu, penanda kategori di awal judul dihapus menggunakan Regular Expression (Regex) sebelum digunakan dalam proses pemodelan.
 
-Meskipun demikian, penghapusan penanda kategori belum sepenuhnya menyelesaikan permasalahan kualitas label sehingga pemeriksaan lebih lanjut tetap diperlukan.
+Meskipun demikian, penghapusan penanda kategori belum sepenuhnya menyelesaikan permasalahan kualitas label. Pemeriksaan fakta secara manual tetap diperlukan untuk memastikan kesesuaian antara isi informasi dan label yang diberikan.
 
 ### 4.3.6 Asumsi Data dan Potensi Source Bias
 
 Dataset digunakan untuk kebutuhan *supervised learning*. Model mempelajari hubungan antara teks judul berita sebagai input dan label `hoax` sebagai target klasifikasi.
 
-Namun, terdapat beberapa risiko yang perlu diperhatikan.
+Namun, berdasarkan hasil pemeriksaan distribusi sumber dan label, ditemukan bahwa setiap sumber dataset memiliki kategori yang berbeda secara konsisten.
 
-Pertama, seluruh data valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data hoaks berasal dari TurnBackHoax. Kondisi ini menyebabkan label memiliki hubungan yang sangat kuat dengan sumber asal berita.
+Distribusi sumber berdasarkan label:
 
-Akibatnya, model berpotensi mempelajari karakteristik gaya penulisan atau format judul dari masing-masing sumber, bukan benar-benar mengenali karakteristik berita hoaks dan berita valid.
+| Sumber Dataset | Valid (0) | Hoaks (1) | Total |
+|---|---:|---:|---:|
+| CNN Indonesia | 9.630 | 0 | 9.630 |
+| Kompas | 4.750 | 0 | 4.750 |
+| Tempo | 6.592 | 0 | 6.592 |
+| TurnBackHoax | 0 | 10.381 | 10.381 |
+| **Total** | **20.972** | **10.381** | **31.353** |
 
-Kedua, terdapat penanda kategori pada judul TurnBackHoax seperti `[SALAH]`, `[BENAR]`, dan `[HOAX]`. Penanda tersebut berpotensi memberikan petunjuk langsung mengenai label klasifikasi.
+Berdasarkan tabel tersebut, seluruh data valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data hoaks berasal dari TurnBackHoax.
 
-Untuk mengurangi risiko tersebut, pada tahap Data Preparation dilakukan penghapusan penanda kategori di awal judul menggunakan Regex.
+Kondisi ini menunjukkan adanya keterkaitan yang sangat kuat antara sumber dataset dan label klasifikasi. Permasalahan tersebut dikenal sebagai *source bias*.
 
-Selain itu, kolom metadata seperti URL, penulis, waktu publikasi, tag, dan sumber dataset tidak digunakan sebagai fitur utama model.
+Akibatnya, model berpotensi mempelajari karakteristik gaya penulisan, pemilihan kata, atau format judul dari masing-masing sumber, bukan benar-benar mengenali karakteristik berita hoaks dan berita valid.
 
-Pembagian data menggunakan metode stratified split dengan `random_state=42` untuk menjaga proporsi kelas valid dan hoaks pada setiap bagian data.
+Pada tahap Data Preparation, kolom `source` tidak digunakan sebagai fitur input model. Model menggunakan kolom `Title` sebagai input dan `hoax` sebagai target.
 
-Meskipun demikian, stratified split secara acak belum sepenuhnya mengatasi bias berdasarkan sumber dataset karena data dari sumber yang sama tetap dapat muncul pada training, validation, dan testing.
+Meskipun demikian, penghapusan kolom `source` tidak otomatis menghilangkan source bias karena pola bahasa dan karakteristik penulisan dari sumber berita masih dapat terdapat dalam judul.
 
-Evaluasi lanjutan menggunakan data dari sumber yang lebih beragam dan pemisahan berdasarkan sumber berita akan lebih kuat untuk mengukur kemampuan generalisasi model.
+Pembagian data menggunakan metode stratified split dengan `random_state=42` bertujuan menjaga proporsi kelas valid dan hoaks pada setiap bagian data. Namun, pembagian secara acak belum sepenuhnya mengatasi keterkaitan antara sumber berita dan label.
+
+Oleh karena itu, evaluasi lanjutan perlu menggunakan dataset dengan sumber berita yang lebih beragam pada setiap kelas serta pengujian berdasarkan pemisahan sumber berita untuk mengetahui kemampuan generalisasi model secara lebih objektif.
 
 ## 4.4 Exploratory Data Analysis (EDA)
 
 Exploratory Data Analysis (EDA) merupakan proses pemeriksaan dan pemahaman karakteristik dataset sebelum dilakukan pemodelan.
 
-Pada notebook yang dijalankan, telah dibuat tiga visualisasi utama untuk memahami distribusi label, panjang judul, serta keterkaitan sumber dataset dengan label klasifikasi.
+Pada notebook yang dijalankan, telah dibuat tiga visualisasi utama untuk memahami distribusi label, variasi panjang judul, serta keterkaitan sumber dataset dengan label klasifikasi.
 
 ### Visualisasi 1: Distribusi Kelas Berita Valid dan Hoaks
 
-Visualisasi pertama menggunakan grafik batang untuk memperlihatkan jumlah berita berdasarkan label.
+Visualisasi pertama menggunakan grafik batang (*bar chart*) untuk memperlihatkan jumlah berita berdasarkan label klasifikasi.
 
 Hasil pemeriksaan sebelum cleaning:
 
@@ -504,6 +536,10 @@ Hal ini menunjukkan bahwa dataset memiliki ketidakseimbangan kelas (*imbalanced 
 
 Kondisi tersebut perlu diperhatikan dalam proses pelatihan dan evaluasi model agar performa klasifikasi pada kelas hoaks tetap dapat diukur dengan baik.
 
+**Gambar 4.1 Distribusi Kelas Berita Valid dan Hoaks**
+
+![Distribusi Kelas Berita Valid dan Hoaks](Docs/images/eda-distribusi-label.png)
+
 ### Visualisasi 2: Distribusi Jumlah Kata dalam Judul Berita
 
 Visualisasi kedua menggunakan Boxplot untuk memperlihatkan distribusi jumlah kata pada kolom `Title` berdasarkan kategori berita valid dan hoaks.
@@ -516,7 +552,11 @@ Berdasarkan visualisasi Boxplot, kedua kategori berita memiliki variasi panjang 
 
 Terdapat sejumlah judul yang memiliki jumlah kata lebih tinggi dibandingkan sebagian besar data lainnya. Kondisi tersebut menunjukkan adanya variasi panjang teks pada masing-masing kategori.
 
-Meskipun demikian, panjang judul tidak dapat dijadikan indikator langsung untuk menentukan kebenaran suatu berita.
+Meskipun demikian, panjang judul tidak dapat dijadikan indikator langsung untuk menentukan kebenaran suatu berita. Visualisasi ini hanya digunakan untuk memahami karakteristik data teks yang digunakan dalam penelitian.
+
+**Gambar 4.2 Distribusi Panjang Judul Berdasarkan Kelas**
+
+![Distribusi Panjang Judul Berdasarkan Kelas](Docs/images/eda-panjang-judul.png)
 
 ### Visualisasi 3: Distribusi Kelas Berdasarkan Sumber Dataset
 
@@ -528,9 +568,13 @@ Berdasarkan visualisasi distribusi kelas berdasarkan sumber dataset, CNN Indones
 
 Hal ini menunjukkan bahwa terdapat keterkaitan yang sangat kuat antara sumber dataset dan label klasifikasi.
 
-Kondisi tersebut berpotensi menimbulkan bias karena model dapat mempelajari karakteristik penulisan atau format judul dari sumber berita, bukan benar-benar mengenali karakteristik berita hoaks dan berita valid.
+Kondisi tersebut berpotensi menimbulkan source bias karena model dapat mempelajari karakteristik penulisan atau format judul dari sumber berita, bukan benar-benar mengenali karakteristik berita hoaks dan berita valid.
 
-> **Catatan:** Ketiga visualisasi tersebut telah dibuat pada notebook Google Colab. Grafik distribusi kelas menggunakan data sebelum cleaning, sedangkan visualisasi panjang teks menggunakan kolom `Title`, bukan isi artikel `FullText`.
+**Gambar 4.3 Distribusi Kelas Berdasarkan Sumber Dataset**
+
+![Distribusi Kelas Berdasarkan Sumber Dataset](Docs/images/eda-sumber-label.png)
+
+> **Catatan:** Ketiga visualisasi tersebut dibuat menggunakan Python dan Matplotlib pada Google Colab. Visualisasi distribusi kelas dan distribusi berdasarkan sumber menggunakan dataset sebelum cleaning, sedangkan visualisasi panjang judul menggunakan kolom `Title`, bukan isi artikel `FullText`.
 
 ---
 
