@@ -28,7 +28,7 @@ Proyek ini disusun mengikuti kerangka **Machine Learning Lifecycle** yang terdir
 |---|---|---|---|
 | **Learning Problem** | **L** | Apa target, objective, dan data yang digunakan? | Bab 2, 3, 4, 5 |
 | **Model Design** | **M** | Model atau arsitektur apa yang digunakan? Bagaimana hypothesis space dan inductive bias-nya? | Bab 6 |
-| **Optimization** | **O** | Bagaimana model dilatih dan dioptimasi melalui loss function, optimizer, hyperparameter tuning, dan regularisasi? | Bab 6 |
+| **Optimization** | **O** | Bagaimana model dilatih dan dioptimasi melalui penyesuaian data serta hyperparameter? | Bab 6 |
 | **Predict & Evaluate** | **P** | Seberapa baik hasil prediksi model berdasarkan metrik evaluasi? | Bab 7 |
 
 ### Alur Machine Learning Lifecycle
@@ -51,11 +51,13 @@ Iterasi / Perbaikan Berdasarkan Hasil Evaluasi
         +---------------------> Kembali ke Tahap L, M, atau O
 ```
 
-Pada proyek ini, tahap Learning Problem telah dilakukan melalui perumusan masalah, pengumpulan dataset, pemeriksaan data, EDA, dan data preparation.
+Pada proyek ini, tahap Learning Problem telah dilakukan melalui perumusan masalah, pengumpulan dataset, pemeriksaan data, Exploratory Data Analysis (EDA), dan Data Preparation.
 
-Tahap Model Design dan Optimization direncanakan menggunakan tiga pendekatan, yaitu Multinomial Naive Bayes, Support Vector Machine (SVM), dan Long Short-Term Memory (LSTM). Implementasi yang sudah tersedia pada notebook saat ini adalah model SVM.
+Tahap Model Design dirancang menggunakan tiga pendekatan, yaitu Multinomial Naive Bayes, Support Vector Machine (SVM), dan Long Short-Term Memory (LSTM). Implementasi model yang tersedia pada notebook terbaru adalah Support Vector Machine menggunakan LinearSVC.
 
-Hasil evaluasi nantinya digunakan sebagai dasar untuk melakukan perbaikan terhadap dataset, pemilihan model, dan konfigurasi optimasi.
+Pada tahap Optimization, dilakukan penyeimbangan data training menggunakan teknik undersampling. Proses optimasi model selanjutnya direncanakan melalui pengujian hyperparameter.
+
+Hasil evaluasi digunakan sebagai dasar untuk mengetahui performa model, mengidentifikasi kesalahan klasifikasi, dan menentukan pengembangan selanjutnya.
 
 ---
 
@@ -65,12 +67,12 @@ Pada proyek ini, mahasiswa diharapkan dapat:
 
 1. **[L]** Mengidentifikasi permasalahan nyata dari ide sendiri yang selaras dengan salah satu tujuan Sustainable Development Goals (SDGs), kemudian merumuskan problem statement yang terdiri dari target, objective, dan data secara jelas.
 2. **[L]** Melakukan analisis dan eksplorasi data (EDA) untuk memahami karakteristik dataset yang digunakan.
-3. **[L]** Melakukan data preparation yang sesuai dengan karakteristik dataset teks berbahasa Indonesia.
+3. **[L]** Melakukan Data Preparation yang sesuai dengan karakteristik dataset teks berbahasa Indonesia.
 4. **[M]** Merancang tiga pendekatan model Machine Learning dengan justifikasi hypothesis space dan inductive bias, yaitu:
    - Model baseline: Multinomial Naive Bayes.
    - Model advanced Machine Learning: Support Vector Machine (SVM).
    - Model Deep Learning: Long Short-Term Memory (LSTM).
-5. **[O]** Melakukan optimasi model secara sistematis melalui pengujian hyperparameter dan pengendalian overfitting.
+5. **[O]** Melakukan optimasi model secara sistematis melalui penyesuaian data training dan pengujian hyperparameter.
 6. **[P]** Menggunakan metrik evaluasi yang sesuai dengan jenis tugas klasifikasi, seperti Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix.
 7. Menyusun laporan hasil eksperimen secara ilmiah dan sistematis.
 8. Mengunggah seluruh kode dan dokumentasi proyek ke GitHub.
@@ -82,15 +84,15 @@ Pada proyek ini, mahasiswa diharapkan dapat:
 
 ## 2.1 Latar Belakang
 
-Penyebaran berita hoaks melalui media sosial dan platform digital telah menjadi salah satu permasalahan serius dalam penyebaran informasi di Indonesia. Tingginya volume dan kecepatan aliran informasi digital menyebabkan masyarakat rentan menerima serta menyebarkan informasi yang salah sebelum sempat memverifikasi kebenarannya.
+Penyebaran berita hoaks melalui media sosial dan platform digital telah menjadi salah satu permasalahan dalam penyebaran informasi di Indonesia. Tingginya volume dan kecepatan aliran informasi digital menyebabkan masyarakat rentan menerima serta menyebarkan informasi yang salah sebelum sempat memverifikasi kebenarannya.
 
-Pembuktian kebenaran berita secara manual membutuhkan waktu, tenaga, dan sumber daya yang cukup banyak. Proses pemeriksaan fakta yang dilakukan secara manual juga berpotensi terlambat dibandingkan dengan kecepatan penyebaran berita hoaks di media digital.
+Pembuktian kebenaran berita secara manual membutuhkan waktu, tenaga, dan sumber daya yang cukup banyak. Oleh karena itu, diperlukan pendekatan berbasis teknologi yang dapat membantu proses penyaringan informasi.
 
-Pengembangan sistem otomatis berbasis Machine Learning dan Deep Learning dapat menjadi salah satu pendekatan untuk membantu proses penyaringan informasi. Dengan memanfaatkan teknik Natural Language Processing (NLP), teks berita dapat diolah sehingga model mampu mempelajari pola kata dan karakteristik teks yang berkaitan dengan kategori berita.
+Pengembangan sistem otomatis berbasis Machine Learning dan Deep Learning dapat menjadi salah satu pendekatan untuk membantu proses klasifikasi berita. Dengan memanfaatkan teknik Natural Language Processing (NLP), teks berita dapat diolah sehingga model mampu mempelajari pola kata dan karakteristik teks yang berkaitan dengan kategori berita.
 
-Pada proyek ini dikembangkan pendekatan klasifikasi biner untuk membedakan berita hoaks dan berita valid berbahasa Indonesia. Model menggunakan judul berita sebagai fitur utama dalam proses klasifikasi.
+Pada proyek ini dikembangkan pendekatan klasifikasi biner untuk membedakan berita hoaks dan berita valid berbahasa Indonesia berdasarkan judul berita.
 
-Sistem yang dikembangkan dirancang sebagai alat bantu penyaringan awal informasi bagi masyarakat, bukan sebagai pengambil keputusan mutlak mengenai kebenaran suatu berita. Hasil prediksi tetap memerlukan verifikasi lebih lanjut dari sumber informasi yang dapat dipercaya.
+Sistem yang dikembangkan dirancang sebagai alat bantu penyaringan awal informasi bagi masyarakat, bukan sebagai pengambil keputusan mutlak mengenai kebenaran suatu berita. Hasil prediksi tetap memerlukan verifikasi lebih lanjut dari sumber informasi yang terpercaya.
 
 Implementasi proyek ini mendukung Sustainable Development Goals (SDG) 16, yaitu Perdamaian, Keadilan, dan Kelembagaan yang Tangguh. Secara khusus, proyek berkaitan dengan Target 16.10 melalui upaya membantu masyarakat memperoleh akses informasi yang lebih terpercaya.
 
@@ -105,11 +107,11 @@ Implementasi proyek ini mendukung Sustainable Development Goals (SDG) 16, yaitu 
 | Komponen | Pertanyaan Panduan | Jawaban |
 |---|---|---|
 | **SDG yang dipilih** | Goal nomor berapa dan apa namanya? | SDG 16: Peace, Justice, and Strong Institutions (Perdamaian, Keadilan, dan Kelembagaan yang Tangguh). |
-| **Target SDG** | Target mana yang paling relevan? | Target 16.10: Menjamin akses publik terhadap informasi dan melindungi kebebasan fundamental sesuai dengan perundang-undangan nasional dan perjanjian internasional. |
-| **Masalah nyata** | Masalah konkret apa yang diangkat? Siapa yang terdampak? | Tingginya tingkat penyebaran berita hoaks di platform digital Indonesia yang dapat memicu disinformasi, konflik sosial, dan kesalahpahaman masyarakat. Pihak yang terdampak adalah masyarakat umum pengguna internet dan media sosial. |
-| **Peran ML** | Mengapa ML/DL cocok? Apa keputusan atau proses yang dibantu? | Machine Learning dan Deep Learning dapat membantu melakukan klasifikasi awal terhadap teks berita secara otomatis berdasarkan pola kata dan karakteristik teks. Sistem membantu mempercepat penyaringan informasi sebelum dilakukan verifikasi lebih mendalam. |
-| **Indikator kontribusi** | Bagaimana hasil model berkontribusi terhadap target SDG? | Kontribusi tidak langsung melalui pengembangan alat bantu klasifikasi awal yang dapat membantu meningkatkan kesadaran masyarakat terhadap informasi yang diterima. |
-| **Pertimbangan etika** | Apa risiko bias, privasi, atau dampak kesalahan prediksi? | Terdapat risiko false positive, yaitu berita valid dianggap hoaks, serta false negative, yaitu berita hoaks dianggap valid. Selain itu, dataset memiliki potensi bias berdasarkan sumber berita. Hasil prediksi harus diposisikan sebagai rekomendasi awal dan bukan keputusan final. |
+| **Target SDG** | Target mana yang paling relevan? | Target 16.10: Menjamin akses publik terhadap informasi serta melindungi kebebasan fundamental. |
+| **Masalah nyata** | Masalah konkret apa yang diangkat? Siapa yang terdampak? | Tingginya penyebaran berita hoaks di platform digital yang dapat menyebabkan disinformasi, konflik sosial, dan kesalahpahaman masyarakat. Pihak yang terdampak adalah masyarakat umum pengguna internet dan media sosial. |
+| **Peran ML** | Mengapa ML/DL cocok? Apa keputusan atau proses yang dibantu? | Machine Learning dan Deep Learning dapat membantu melakukan klasifikasi awal terhadap judul berita secara otomatis berdasarkan pola kata dan karakteristik teks. |
+| **Indikator kontribusi** | Bagaimana hasil model berkontribusi terhadap target SDG? | Menghasilkan alat bantu klasifikasi awal yang dapat membantu masyarakat lebih waspada terhadap informasi yang diterima. |
+| **Pertimbangan etika** | Apa risiko bias atau dampak kesalahan prediksi? | Terdapat risiko berita valid dianggap hoaks dan berita hoaks dianggap valid. Selain itu, dataset memiliki potensi bias berdasarkan sumber berita. Hasil prediksi bukan keputusan final mengenai kebenaran suatu berita. |
 
 **Sumber ide:**
 
@@ -121,13 +123,13 @@ Proyek ini dijalankan melalui tahapan Machine Learning Lifecycle yang meliputi L
 
 Pada tahap Learning Problem, permasalahan dirumuskan sebagai binary text classification dengan target prediksi berupa berita valid (0) dan berita hoaks (1). Dataset diperoleh dari Kaggle yang merupakan gabungan empat sumber berita berbahasa Indonesia, yaitu CNN Indonesia, Kompas, Tempo, dan TurnBackHoax.
 
-Pada tahap data preparation, dilakukan pemeriksaan karakteristik dataset, Exploratory Data Analysis, penanganan missing values, penghapusan data duplikat, penghapusan penanda kategori pada judul, lowercasing, pemilihan fitur, serta pembagian data menggunakan stratified split.
+Pada tahap Data Understanding dilakukan pemeriksaan karakteristik dataset, jumlah data, missing values, distribusi label, distribusi sumber berita, serta Exploratory Data Analysis (EDA).
 
-Pada tahap Model Design, direncanakan tiga pendekatan model, yaitu Multinomial Naive Bayes sebagai baseline, Support Vector Machine sebagai advanced Machine Learning, dan Long Short-Term Memory sebagai Deep Learning.
+Pada tahap Data Preparation dilakukan penanganan missing values, penghapusan penanda kategori pada judul, lowercasing, pemeriksaan dan penghapusan data duplikat, konversi format tanggal, pemilihan fitur, pembagian data, penyeimbangan kelas training, stopword removal, dan stemming.
 
-Pada tahap Optimization, dilakukan perencanaan optimasi model melalui pengujian hyperparameter dan pengendalian overfitting. Implementasi optimasi yang telah dilakukan pada notebook adalah pengujian parameter C pada model LinearSVC.
+Pada tahap Model Design direncanakan tiga pendekatan model, yaitu Multinomial Naive Bayes sebagai baseline, Support Vector Machine sebagai advanced Machine Learning, dan Long Short-Term Memory sebagai Deep Learning.
 
-Pada tahap Predict & Evaluate, model SVM telah diuji menggunakan test set sebanyak 4.693 data dan memperoleh accuracy sebesar 96,10%. Hasil evaluasi ini menjadi dasar untuk mengidentifikasi kesalahan klasifikasi dan merencanakan pengembangan model selanjutnya.
+Pada tahap Optimization dilakukan penyesuaian distribusi kelas pada data training menggunakan teknik undersampling. Tahap optimasi model selanjutnya dilakukan melalui pengujian hyperparameter.
 
 ---
 
@@ -137,13 +139,13 @@ Pada tahap Predict & Evaluate, model SVM telah diuji menggunakan test set sebany
 
 Permasalahan yang diangkat dalam proyek ini dirumuskan sebagai berikut:
 
-1. **Efisiensi Verifikasi Teks:** Bagaimana membangun model klasifikasi otomatis yang dapat membedakan berita hoaks dan berita valid berbahasa Indonesia berdasarkan judul berita secara cepat dan tepat sehingga dapat membantu mengurangi ketergantungan pada pemeriksaan manual?
+1. **Efisiensi Verifikasi Teks:** Bagaimana membangun model klasifikasi otomatis yang dapat membedakan berita hoaks dan berita valid berbahasa Indonesia berdasarkan judul berita secara cepat dan tepat sehingga dapat membantu proses penyaringan informasi?
 
-2. **Kinerja Arsitektur Model:** Bagaimana perbandingan performa arsitektur Deep Learning (LSTM) dengan metode Machine Learning klasik (Multinomial Naive Bayes dan Support Vector Machine) dalam mengklasifikasikan berita hoaks berbahasa Indonesia?
+2. **Kinerja Model:** Bagaimana menerapkan algoritma Machine Learning untuk mengklasifikasikan berita hoaks berbahasa Indonesia berdasarkan pola kata pada judul berita?
 
-3. **Penanganan Unstructured Text dan Imbalanced Data:** Bagaimana menerapkan teknik preprocessing dan ekstraksi fitur teks yang sesuai untuk menangani variasi kosakata, penanda kategori, dan ketidakseimbangan kelas pada dataset berita berbahasa Indonesia?
+3. **Penanganan Unstructured Text dan Imbalanced Data:** Bagaimana menerapkan teknik preprocessing dan ekstraksi fitur teks yang sesuai untuk mengolah variasi kosakata serta menangani ketidakseimbangan kelas pada dataset berita berbahasa Indonesia?
 
-4. **Kemampuan Generalisasi Model:** Bagaimana kemampuan model dalam melakukan klasifikasi terhadap data yang belum pernah digunakan selama proses training, dengan mempertimbangkan adanya keterkaitan antara sumber dataset dan label klasifikasi?
+4. **Kemampuan Generalisasi Model:** Bagaimana kemampuan model dalam melakukan klasifikasi terhadap data yang belum pernah digunakan selama proses training dengan mempertimbangkan keterkaitan antara sumber dataset dan label klasifikasi?
 
 ## 3.2 Formulasi Learning Problem (WAJIB)
 
@@ -152,22 +154,23 @@ Permasalahan dirumuskan menggunakan kerangka Learning Problem sebagai berikut:
 | Komponen | Pertanyaan Panduan | Jawaban |
 |---|---|---|
 | **Target** | Apa yang diprediksi? Jenis tugas apa yang digunakan? | Target prediksi berupa label kategori berita biner, yaitu Hoaks (1) atau Valid/Non-Hoaks (0). Jenis tugas: Supervised Learning - Binary Text Classification. |
-| **Objective** | Apa yang dioptimalkan? Apa metrik keberhasilan utama? | Mengoptimalkan kemampuan model dalam membedakan berita valid dan hoaks. Metrik evaluasi utama adalah F1-Score, khususnya pada kelas hoaks, dengan tetap memperhatikan Precision, Recall, dan Accuracy. |
-| **Data** | Apa sumber, ukuran, jenis, dan asumsi data? | Sumber data berasal dari Kaggle, yaitu Indonesian Fact and Hoax Political News. Jumlah data awal adalah 31.353 baris dan setelah cleaning menjadi 31.282 baris. Fitur pemodelan aktual adalah judul berita (`Title`) dengan target `hoax`. Dataset dibagi menjadi training, validation, dan testing menggunakan perbandingan 70:15:15. |
+| **Objective** | Apa yang dioptimalkan? Apa metrik keberhasilan utama? | Mengoptimalkan kemampuan model dalam membedakan berita valid dan hoaks. Metrik evaluasi yang diperhatikan meliputi Accuracy, Precision, Recall, dan F1-Score, terutama pada kelas hoaks. |
+| **Data** | Apa sumber, ukuran, jenis, dan asumsi data? | Sumber data berasal dari Kaggle, yaitu Indonesian Fact and Hoax Political News. Jumlah data awal adalah 31.353 baris dan setelah cleaning menjadi 31.282 baris. Fitur pemodelan adalah judul berita (`Title`) dengan target `hoax`. |
+
+Jenis pembelajaran yang digunakan adalah **Supervised Learning - Binary Text Classification**, yaitu proses pembelajaran menggunakan data yang telah memiliki label untuk memprediksi kategori berita.
 
 ## 3.3 Goals
 
 Tujuan proyek dirumuskan sebagai berikut:
 
 1. Membangun model Machine Learning untuk memprediksi berita hoaks berdasarkan pola judul berita.
-2. Mengembangkan tiga pendekatan model, yaitu baseline, advanced Machine Learning, dan Deep Learning.
-3. Mencapai performa klasifikasi dengan target accuracy lebih dari 85%.
-4. Mengukur performa ketiga pendekatan model menggunakan Accuracy, Precision, Recall, dan F1-Score.
-5. Menentukan model terbaik berdasarkan hasil evaluasi pada test set.
-6. Menghasilkan sistem klasifikasi yang dapat direproduksi.
-7. Mendukung Target SDG 16.10 dengan menyediakan sistem penyaringan awal informasi hoaks untuk membantu meningkatkan kualitas informasi yang diterima masyarakat.
-
-Berdasarkan eksperimen yang telah dilakukan, model SVM memperoleh accuracy sebesar 96,10% pada test set. Dengan demikian, target accuracy awal telah tercapai pada model yang sudah diuji. Namun, pencapaian perbandingan tiga model masih memerlukan implementasi model lainnya.
+2. Melakukan analisis dan eksplorasi terhadap dataset berita berbahasa Indonesia.
+3. Menerapkan teknik preprocessing untuk mengolah teks judul berita.
+4. Menggunakan metode ekstraksi fitur yang sesuai untuk klasifikasi teks.
+5. Mengembangkan pendekatan model baseline, advanced Machine Learning, dan Deep Learning.
+6. Melakukan optimasi dan evaluasi model menggunakan metrik yang sesuai.
+7. Menghasilkan sistem klasifikasi yang dapat dikembangkan lebih lanjut.
+8. Mendukung Target SDG 16.10 melalui pengembangan alat bantu penyaringan awal informasi hoaks.
 
 ## 3.4 Solution Approach [M]
 
@@ -185,11 +188,9 @@ Dalam klasifikasi teks, algoritma ini dapat digunakan untuk mempelajari hubungan
 
 **Alasan Pemilihan:**
 
-Multinomial Naive Bayes dipilih sebagai model baseline karena memiliki struktur yang sederhana, efisien, dan sesuai untuk klasifikasi teks.
+Multinomial Naive Bayes dipilih sebagai model baseline karena memiliki struktur sederhana, efisien, dan sesuai untuk klasifikasi teks.
 
-Model ini direncanakan sebagai pembanding awal untuk mengetahui kemampuan klasifikasi menggunakan pendekatan probabilistik.
-
-**Status Implementasi:** Belum diimplementasikan pada notebook yang tersedia.
+**Status Implementasi:** Belum diimplementasikan pada notebook terbaru.
 
 ### Model 2 - Advanced / ML Model
 
@@ -199,17 +200,17 @@ Model ini direncanakan sebagai pembanding awal untuk mengetahui kemampuan klasif
 
 Support Vector Machine merupakan algoritma supervised learning yang digunakan untuk menyelesaikan permasalahan klasifikasi dengan mencari hyperplane optimal yang memisahkan kelas data.
 
-Pada proyek ini, SVM menggunakan representasi fitur teks hasil TF-IDF untuk mempelajari pola kata dan kombinasi kata yang berkaitan dengan kategori berita.
+Pada proyek ini, SVM dirancang menggunakan representasi fitur teks hasil TF-IDF untuk mempelajari pola kata dan kombinasi kata yang berkaitan dengan kategori berita.
 
 **Alasan Pemilihan:**
 
-SVM dipilih karena memiliki kemampuan yang baik dalam mengolah data teks dengan jumlah fitur yang tinggi dan representasi sparse seperti TF-IDF.
+SVM dipilih karena sesuai untuk pengolahan data teks dengan jumlah fitur yang tinggi dan representasi sparse seperti TF-IDF.
 
-Model LinearSVC juga sesuai untuk melakukan klasifikasi teks menggunakan batas keputusan linear.
+Model LinearSVC digunakan untuk melakukan klasifikasi teks menggunakan batas keputusan linear.
 
-**Status Implementasi:** Sudah diimplementasikan, dilatih, dilakukan hyperparameter tuning, dan dievaluasi menggunakan test set.
+**Status Implementasi:** Implementasi tersedia pada notebook proyek. Tahapan pemodelan dan evaluasinya dibahas pada bagian selanjutnya.
 
-### Model 3 - Deep Learning Model (WAJIB)
+### Model 3 - Deep Learning Model
 
 **Nama Model:** Long Short-Term Memory (LSTM).
 
@@ -223,15 +224,7 @@ Arsitektur ini memiliki mekanisme memory cell yang memungkinkan model mempertaha
 
 LSTM dipilih karena sesuai untuk data teks yang memiliki karakteristik sekuensial. Model ini direncanakan untuk mempelajari hubungan antarkata dan pola urutan kata dalam judul berita.
 
-**Status Implementasi:** Belum diimplementasikan pada notebook yang tersedia.
-
-**Minimum Requirements untuk Deep Learning sesuai panduan proyek:**
-
-- Training minimal 10 epochs.
-- Memiliki plot training dan validation loss.
-- Memiliki plot accuracy atau metrik per epoch.
-- Memiliki hasil prediksi pada test set.
-- Training time dicatat untuk dokumentasi.
+**Status Implementasi:** Belum diimplementasikan pada notebook terbaru.
 
 ---
 
@@ -247,7 +240,39 @@ Dataset yang digunakan merupakan gabungan empat kumpulan data berita berbahasa I
 
 File dataset yang digunakan berasal dari folder `Cleaned` di dalam arsip ZIP.
 
-Penggabungan dilakukan menggunakan bahasa Python dengan library Pandas. Setiap dataset diberikan kolom tambahan bernama `source` untuk menunjukkan asal sumber berita. Setelah itu, seluruh dataset digabungkan menjadi satu DataFrame menggunakan fungsi `pd.concat()`.
+Penggabungan dilakukan menggunakan bahasa Python dengan library Pandas. Setiap dataset diberikan kolom tambahan bernama `source` untuk menunjukkan asal sumber berita.
+
+### Proses Penggabungan Dataset
+
+Empat file Excel yang digunakan:
+
+| Sumber Dataset | Nama File |
+|---|---|
+| CNN | `dataset_cnn_10k_cleaned.xlsx` |
+| Kompas | `dataset_kompas_4k_cleaned.xlsx` |
+| Tempo | `dataset_tempo_6k_cleaned.xlsx` |
+| TurnBackHoax | `dataset_turnbackhoax_10_cleaned.xlsx` |
+
+Penggabungan dilakukan menggunakan fungsi `pd.concat()` setelah seluruh file Excel berhasil dibaca.
+
+Implementasi:
+
+```python
+# Membuka ZIP dan membaca setiap file Excel
+with zipfile.ZipFile(ZIP_PATH, 'r') as zip_file:
+    for nama_sumber, nama_file in file_dataset.items():
+        file_excel = zip_file.open(nama_file)
+        data_sumber = pd.read_excel(file_excel)
+
+        # Menambahkan nama sumber dataset
+        data_sumber['source'] = nama_sumber
+        list_data.append(data_sumber)
+
+# Menggabungkan empat dataset
+data = pd.concat(list_data, ignore_index=True)
+```
+
+Hasil penggabungan menghasilkan 31.353 baris dan 13 kolom.
 
 ### Distribusi Dataset Awal
 
@@ -264,61 +289,65 @@ Penggabungan dilakukan menggunakan bahasa Python dengan library Pandas. Setiap d
 | Komponen | Keterangan |
 |---|---|
 | Jumlah baris awal | 31.353 |
-| Jumlah kolom pada hasil penggabungan | 13 kolom |
-| Jumlah kolom file CNN, Kompas, dan Tempo | 9 kolom |
-| Jumlah kolom file TurnBackHoax | 11 kolom |
-| Tipe data | Teks dan metadata |
+| Jumlah kolom | 13 kolom |
 | Format file | XLSX |
 | Bahasa | Indonesia |
+| Jenis data | Teks dan metadata |
 | Jenis pembelajaran | Supervised Learning |
 | Jenis tugas | Binary Text Classification |
 | Target prediksi | `hoax` |
 | Label 0 | Berita valid/non-hoaks |
 | Label 1 | Berita hoaks |
-| Total empat file XLSX dalam folder Cleaned | 33,56 MB |
-| Jumlah data gabungan | 31.353 baris |
-| Jumlah kolom setelah penggabungan | 13 kolom |
 
 Dataset termasuk data teks tidak terstruktur (*unstructured text*) karena informasi utamanya berupa judul dan isi artikel. Selain itu, dataset memiliki beberapa kolom metadata seperti waktu publikasi, penulis, tag, URL, dan sumber berita.
 
-> **Catatan sumber:** Label 0 terdapat pada dataset CNN Indonesia, Kompas, dan Tempo, sedangkan label 1 terdapat pada dataset TurnBackHoax. Oleh karena itu, label dalam dataset ini memiliki keterkaitan yang kuat dengan sumber asal data. Kondisi tersebut menjadi salah satu keterbatasan yang perlu diperhatikan ketika melakukan pemodelan dan menginterpretasikan hasil penelitian.
+> **Catatan sumber:** Seluruh data valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data hoaks berasal dari TurnBackHoax. Kondisi tersebut menunjukkan adanya keterkaitan yang kuat antara sumber dataset dan label klasifikasi sehingga berpotensi menimbulkan source bias.
 
 ## 4.2 Deskripsi Fitur
 
-Kolom yang tersedia tidak sepenuhnya sama pada keempat file dataset. CNN Indonesia, Kompas, dan Tempo memiliki sembilan kolom, sedangkan TurnBackHoax memiliki sebelas kolom.
+Setelah seluruh dataset digabungkan, terdapat 13 kolom. Berikut deskripsi kolom berdasarkan hasil penggabungan dataset:
 
-Setelah seluruh dataset digabungkan, terdapat 13 kolom karena beberapa kolom hanya tersedia pada sumber tertentu dan terdapat tambahan kolom `source`.
-
-Berikut deskripsi kolom berdasarkan hasil penggabungan dataset:
-
-| Nama Fitur | Tipe Data Awal | Deskripsi |
+| Nama Fitur | Tipe Data | Deskripsi |
 |---|---|---|
-| `Unnamed: 0` | Integer | Kolom indeks dari file asal; tidak digunakan sebagai fitur model. |
-| `Title` | String/Object | Judul artikel berita. |
-| `Timestamp` | String/Object | Waktu publikasi artikel. |
-| `FullText` | String/Object | Isi artikel berita. |
-| `Tags` | String/Object | Tag atau kategori artikel. |
-| `Author` | String/Object | Nama penulis atau pihak yang tercantum sebagai penulis. |
-| `Url` | String/Object | Alamat sumber artikel. |
-| `text_new` | String/Object | Teks hasil pemrosesan yang tersedia pada sebagian sumber. |
+| `Unnamed: 0` | Integer | Kolom indeks dari file asal. |
+| `Title` | Object | Judul artikel berita. |
+| `Timestamp` | Object | Waktu publikasi artikel. |
+| `FullText` | Object | Isi artikel berita. |
+| `Tags` | Object | Tag atau kategori artikel. |
+| `Author` | Object | Nama penulis artikel. |
+| `Url` | Object | Alamat sumber artikel. |
+| `text_new` | Object | Teks hasil pemrosesan yang tersedia pada sebagian sumber. |
 | `hoax` | Integer | Label target klasifikasi, yaitu 0 atau 1. |
-| `source` | String/Object | Sumber asal dataset yang ditambahkan saat proses penggabungan. |
-| `politik` | Float | Penanda kategori politik pada dataset TurnBackHoax. |
-| `Narasi` | String/Object | Narasi klaim pada dataset TurnBackHoax. |
-| `Clean Narasi` | String/Object | Narasi yang telah dibersihkan. |
+| `source` | Object | Sumber asal dataset. |
+| `politik` | Float | Penanda kategori politik. |
+| `Narasi` | Object | Narasi klaim pada dataset TurnBackHoax. |
+| `Clean Narasi` | Object | Narasi yang telah dibersihkan. |
+
+### Penyederhanaan Dataset
+
+Pada tahap awal dilakukan penyederhanaan dataset dengan membuat kolom sementara bernama `text_clean`.
+
+Kolom tersebut dibuat berdasarkan ketersediaan data dengan urutan:
+1. Menggunakan `text_new` apabila tersedia, kemudian mengisi nilai kosong menggunakan `FullText`.
+2. Menggunakan `Clean Narasi` apabila `text_new` tidak tersedia, kemudian mengisi nilai kosong menggunakan `FullText`.
+3. Menggunakan `FullText` apabila kolom sebelumnya tidak tersedia.
+
+Setelah itu, dilakukan pemilihan kolom inti yang terdiri dari:
+
+```python
+keep_cols = ['Title', 'Timestamp', 'text_clean', 'hoax']
+
+data = data[keep_cols].copy()
+```
+
+Namun, pada pemodelan akhir, kolom `text_clean` tidak digunakan dan dihapus. Fitur yang digunakan hanya judul berita (`Title`) dan target klasifikasi (`hoax`).
 
 ### Fitur yang Digunakan untuk Pemodelan
 
-Pada tahap penyederhanaan awal, dibuat kolom sementara `text_clean` berdasarkan ketersediaan kolom `text_new` dan `FullText`.
+- `Title`: Judul berita sebagai fitur input (X).
+- `hoax`: Label klasifikasi sebagai target (y).
 
-Namun, pada proses pemodelan akhir dalam notebook, fitur yang digunakan adalah:
-
-- `Title`: Judul berita sebagai fitur input.
-- `hoax`: Label target klasifikasi.
-
-Dengan demikian, model SVM menggunakan judul berita saja sebagai input, bukan gabungan judul dan isi artikel.
-
-Kolom `text_clean` dibuat pada tahap awal pengolahan data, tetapi kemudian dihapus sebelum proses data splitting. Sementara itu, metadata seperti URL, penulis, waktu publikasi, tag, dan sumber dataset tidak digunakan sebagai fitur utama pemodelan.
+Dengan demikian, model menggunakan judul berita saja sebagai input, bukan gabungan judul dan isi artikel.
 
 ## 4.3 Kondisi Data
 
@@ -344,11 +373,9 @@ Berdasarkan hasil pemeriksaan awal setelah empat dataset digabungkan, ditemukan 
 
 Nilai kosong pada kolom `Title` perlu ditangani karena kolom tersebut merupakan fitur utama yang digunakan dalam proses klasifikasi.
 
-Pada tahap penyederhanaan dataset, kolom `text_clean` juga memiliki 27 nilai kosong. Setelah dilakukan penghapusan baris berdasarkan kolom `Title`, masih terdapat enam nilai kosong pada `text_clean`.
+Setelah kolom inti dipilih, pemeriksaan menunjukkan terdapat 21 nilai kosong pada `Title`, 21 pada `Timestamp`, dan 27 pada `text_clean`.
 
-Namun, kolom `text_clean` tidak digunakan dalam pemodelan akhir sehingga enam nilai kosong tersebut tidak memengaruhi fitur input SVM.
-
-Penanganan missing values difokuskan pada kolom yang benar-benar diperlukan untuk pemodelan, yaitu `Title` dan `hoax`.
+Penanganan missing values difokuskan pada kolom `Title` dengan menghapus baris yang tidak memiliki judul berita.
 
 ### 4.3.2 Duplicate Data
 
@@ -370,23 +397,21 @@ Hasilnya, jumlah data berkurang dari 31.332 menjadi 31.282 baris.
 
 ### 4.3.3 Outliers
 
-Outlier numerik tidak menjadi fokus utama karena fitur akhir yang digunakan dalam penelitian berupa teks.
+Pemeriksaan karakteristik panjang judul dilakukan melalui visualisasi Boxplot berdasarkan jumlah kata pada kolom `Title`.
 
-Namun, dilakukan pemeriksaan terhadap panjang judul berita berdasarkan jumlah kata pada kolom `Title`.
+Visualisasi tersebut digunakan untuk melihat variasi panjang judul berita berdasarkan kategori valid dan hoaks.
 
-Pemeriksaan ditampilkan menggunakan visualisasi Boxplot untuk mengetahui variasi panjang judul pada masing-masing kategori berita.
-
-Hasil visualisasi menunjukkan adanya sejumlah judul yang memiliki jumlah kata berbeda cukup jauh dibandingkan sebagian besar data lainnya.
+Terdapat sejumlah judul yang memiliki jumlah kata lebih tinggi dibandingkan sebagian besar data lainnya.
 
 Data tersebut tetap dipertahankan karena panjang judul yang berbeda tidak secara otomatis menunjukkan bahwa data tersebut salah atau tidak valid.
 
-Pada notebook yang digunakan, tidak dilakukan perhitungan IQR maupun penghapusan data berdasarkan outlier.
+Pada notebook tidak dilakukan perhitungan IQR maupun penghapusan data berdasarkan outlier.
 
 ### 4.3.4 Imbalanced Data
 
 Berdasarkan distribusi label awal, jumlah data berita valid lebih banyak dibandingkan data berita hoaks.
 
-Distribusi label sebelum proses cleaning adalah sebagai berikut:
+Distribusi label sebelum cleaning:
 
 | Kelas | Jumlah | Persentase |
 |---|---:|---:|
@@ -404,9 +429,7 @@ Setelah proses cleaning, distribusi label menjadi:
 
 Distribusi tersebut menunjukkan bahwa dataset memiliki ketidakseimbangan kelas dengan perbandingan sekitar 2:1.
 
-Pada implementasi SVM yang tersedia, tidak dilakukan oversampling maupun undersampling. Distribusi kelas asli tetap dipertahankan dalam proses pelatihan.
-
-Metrik Precision, Recall, dan F1-Score digunakan untuk mengetahui kemampuan model dalam memprediksi setiap kategori, terutama kelas hoaks yang memiliki jumlah data lebih sedikit.
+Untuk menangani kondisi tersebut, pada proses pemodelan dilakukan penyeimbangan kelas menggunakan undersampling yang hanya diterapkan pada data training. Data validation dan testing tetap menggunakan distribusi aslinya.
 
 ### 4.3.5 Noise dan Kualitas Data
 
@@ -433,7 +456,7 @@ Oleh karena itu, penanda kategori di awal judul dihapus menggunakan Regular Expr
 
 Meskipun demikian, penghapusan penanda kategori belum sepenuhnya menyelesaikan permasalahan kualitas label sehingga pemeriksaan lebih lanjut tetap diperlukan.
 
-### 4.3.6 Asumsi Data dan Potensi Data Leakage
+### 4.3.6 Asumsi Data dan Potensi Source Bias
 
 Dataset digunakan untuk kebutuhan *supervised learning*. Model mempelajari hubungan antara teks judul berita sebagai input dan label `hoax` sebagai target klasifikasi.
 
@@ -445,17 +468,17 @@ Akibatnya, model berpotensi mempelajari karakteristik gaya penulisan atau format
 
 Kedua, terdapat penanda kategori pada judul TurnBackHoax seperti `[SALAH]`, `[BENAR]`, dan `[HOAX]`. Penanda tersebut berpotensi memberikan petunjuk langsung mengenai label klasifikasi.
 
-Untuk mengurangi risiko tersebut, pada tahap feature engineering dilakukan penghapusan penanda kategori di awal judul menggunakan Regex.
+Untuk mengurangi risiko tersebut, pada tahap Data Preparation dilakukan penghapusan penanda kategori di awal judul menggunakan Regex.
 
 Selain itu, kolom metadata seperti URL, penulis, waktu publikasi, tag, dan sumber dataset tidak digunakan sebagai fitur utama model.
 
 Pembagian data menggunakan metode stratified split dengan `random_state=42` untuk menjaga proporsi kelas valid dan hoaks pada setiap bagian data.
 
-Meskipun demikian, stratified split secara acak belum sepenuhnya mengatasi bias berdasarkan sumber dataset karena data dari sumber yang sama tetap dapat muncul pada training, validation, dan test.
+Meskipun demikian, stratified split secara acak belum sepenuhnya mengatasi bias berdasarkan sumber dataset karena data dari sumber yang sama tetap dapat muncul pada training, validation, dan testing.
 
 Evaluasi lanjutan menggunakan data dari sumber yang lebih beragam dan pemisahan berdasarkan sumber berita akan lebih kuat untuk mengukur kemampuan generalisasi model.
 
-## 4.4 Exploratory Data Analysis (EDA) - OPSIONAL
+## 4.4 Exploratory Data Analysis (EDA)
 
 Exploratory Data Analysis (EDA) merupakan proses pemeriksaan dan pemahaman karakteristik dataset sebelum dilakukan pemodelan.
 
@@ -471,6 +494,7 @@ Hasil pemeriksaan sebelum cleaning:
 |---|---:|
 | Valid (0) | 20.972 |
 | Hoaks (1) | 10.381 |
+| **Total** | **31.353** |
 
 **Insight berdasarkan hasil aktual:**
 
@@ -506,7 +530,7 @@ Hal ini menunjukkan bahwa terdapat keterkaitan yang sangat kuat antara sumber da
 
 Kondisi tersebut berpotensi menimbulkan bias karena model dapat mempelajari karakteristik penulisan atau format judul dari sumber berita, bukan benar-benar mengenali karakteristik berita hoaks dan berita valid.
 
-> **Catatan:** Ketiga visualisasi tersebut telah dibuat pada notebook Google Colab. Grafik distribusi kelas menggunakan data sebelum cleaning, sedangkan visualisasi panjang judul menggunakan kolom `Title`, bukan isi artikel `FullText`.
+> **Catatan:** Ketiga visualisasi tersebut telah dibuat pada notebook Google Colab. Grafik distribusi kelas menggunakan data sebelum cleaning, sedangkan visualisasi panjang teks menggunakan kolom `Title`, bukan isi artikel `FullText`.
 
 ---
 
@@ -536,7 +560,7 @@ Penghapusan dipilih karena judul merupakan informasi utama yang digunakan sebaga
 
 Hasilnya, sebanyak 21 baris data dihapus sehingga jumlah data berkurang dari 31.353 menjadi 31.332 baris.
 
-Nilai kosong pada kolom `text_clean` masih tersisa sebanyak enam baris setelah proses tersebut. Namun, kolom `text_clean` tidak digunakan dalam pemodelan akhir sehingga tidak dilakukan penghapusan tambahan berdasarkan kolom tersebut.
+Setelah penghapusan tersebut, masih terdapat enam nilai kosong pada kolom `text_clean`. Namun, kolom `text_clean` tidak digunakan dalam pemodelan akhir sehingga tidak dilakukan penghapusan tambahan berdasarkan kolom tersebut.
 
 ### 2. Removing Duplicates
 
@@ -546,11 +570,9 @@ Sebelum dibandingkan, teks pada kolom `Title` diubah menjadi huruf kecil dan pen
 
 Langkah ini dilakukan agar judul dengan perbedaan penanda kategori dan huruf kapital dapat diperiksa secara lebih konsisten.
 
-Pemeriksaan dilakukan dengan mengelompokkan judul dan menghitung jumlah kemunculannya.
+Hasil pemeriksaan menemukan 49 kelompok judul duplikat dengan jumlah 50 baris duplikat tambahan.
 
-Hasilnya ditemukan 49 kelompok judul duplikat dengan jumlah 50 baris duplikat tambahan.
-
-Sebelum penghapusan, dilakukan pemeriksaan konflik label untuk memastikan judul yang sama tidak memiliki label berbeda. Hasilnya menunjukkan tidak ditemukan konflik label.
+Sebelum penghapusan, dilakukan pemeriksaan konflik label. Hasilnya menunjukkan tidak ditemukan judul yang sama dengan label berbeda.
 
 Penghapusan dilakukan menggunakan fungsi:
 
@@ -563,19 +585,33 @@ data = data.drop_duplicates(
 
 Hasilnya, jumlah data berkurang dari 31.332 menjadi 31.282 baris.
 
-### 3. Handling Outliers
-
-Pemeriksaan karakteristik panjang judul dilakukan melalui visualisasi Boxplot berdasarkan jumlah kata pada kolom `Title`.
-
-Namun, tidak dilakukan penghapusan data outlier karena panjang judul yang terlalu pendek atau panjang belum tentu menunjukkan bahwa data tersebut salah atau tidak valid.
-
-Dengan demikian, seluruh data tetap dipertahankan.
-
-### 4. Data Type Conversion
+### 3. Data Type Conversion
 
 Konversi tipe data dilakukan untuk memastikan kolom `Timestamp` dapat diproses menjadi format tanggal.
 
-Pada proses ini, format tanggal dari sumber yang berbeda diseragamkan menggunakan bantuan pemetaan nama bulan Bahasa Indonesia ke Bahasa Inggris, kemudian dikonversi menggunakan fungsi `pd.to_datetime()`.
+Pada proses ini, format tanggal dari sumber yang berbeda diseragamkan melalui beberapa tahapan, yaitu:
+
+1. Menghapus awalan `Kompas.com -` apabila tersedia.
+2. Menghapus keterangan `Diperbarui`.
+3. Menghapus nama hari pada awal tanggal.
+4. Menghapus keterangan waktu `WIB`.
+5. Mengubah nama bulan Bahasa Indonesia menjadi Bahasa Inggris.
+6. Mengonversi data menggunakan fungsi `pd.to_datetime()`.
+
+Implementasi:
+
+```python
+data['Timestamp'] = pd.to_datetime(
+    ts,
+    format='mixed',
+    dayfirst=True,
+    errors='coerce'
+)
+
+data['Timestamp'] = (
+    data['Timestamp'].dt.strftime('%Y-%m-%d')
+)
+```
 
 Hasil konversi:
 
@@ -585,7 +621,7 @@ Hasil konversi:
 | Timestamp berhasil dikonversi | 31.282 |
 | Timestamp gagal dikonversi | 0 |
 
-Kolom `Timestamp` selanjutnya dihapus karena tidak digunakan sebagai fitur utama dalam pemodelan.
+Kolom `Timestamp` selanjutnya digunakan untuk pemeriksaan distribusi tahun berdasarkan kategori berita, kemudian dihapus karena tidak digunakan sebagai fitur utama dalam pemodelan.
 
 ### Hasil Akhir Data Cleaning
 
@@ -617,40 +653,6 @@ Menghapus penanda kategori yang terdapat pada awal judul berita, seperti `[SALAH
 
 Penghapusan dilakukan menggunakan Regular Expression (Regex) agar model tidak terlalu bergantung pada penanda kategori yang berpotensi memberikan petunjuk langsung terhadap label.
 
-### 2. Menghapus Fitur yang Tidak Digunakan
-
-Setelah proses pemeriksaan dan transformasi awal, fitur yang digunakan dalam pemodelan akhir adalah:
-
-- `Title` sebagai variabel input (X).
-- `hoax` sebagai variabel target (y).
-
-Kolom `Timestamp` dihapus karena distribusi data berdasarkan waktu tidak merata dan dikhawatirkan memengaruhi model dalam menentukan kategori berita berdasarkan waktu publikasi.
-
-Kolom `FullText` dan `Clean Narasi` juga tidak digunakan sebagai input akhir. Hal ini karena `FullText` berisi isi artikel, sedangkan `Clean Narasi` pada dataset TurnBackHoax berisi narasi atau komentar terkait klaim yang beredar.
-
-Pada eksperimen ini, pemodelan difokuskan pada judul berita agar fitur input yang digunakan lebih seragam.
-
-### 3. Pemisahan Fitur dan Target
-
-Setelah fitur dipilih, dilakukan pemisahan variabel input dan target menggunakan:
-
-```python
-X = data['Title']
-y = data['hoax']
-```
-
-Dengan demikian, model menggunakan judul berita untuk memprediksi label klasifikasi.
-
-## 5.3 Data Transformation
-
-Data transformation dilakukan untuk mengubah teks berita menjadi format yang dapat diproses oleh algoritma Machine Learning.
-
-Karena penelitian menggunakan data teks, transformasi dilakukan berdasarkan kebutuhan pemodelan.
-
-### 1. Text Cleaning
-
-Text cleaning dilakukan dengan menghapus penanda kategori yang terdapat pada awal judul menggunakan Regular Expression.
-
 Implementasi:
 
 ```python
@@ -667,52 +669,38 @@ def hapus_tags(title):
 data['Title'] = data['Title'].apply(hapus_tags)
 ```
 
-### 2. Text Lowercasing
+### 2. Menghapus Fitur yang Tidak Digunakan
 
-Seluruh teks pada kolom `Title` diubah menjadi huruf kecil menggunakan fungsi `str.lower()`.
+Pada tahap awal dilakukan pemeriksaan distribusi tahun berdasarkan kategori berita menggunakan kolom `Timestamp`.
 
-Implementasi:
+Hasil pemeriksaan kemudian digunakan sebagai bahan pertimbangan dalam pemilihan fitur.
 
-```python
-data['Title'] = data['Title'].str.lower()
-```
+Kolom sementara `Year` dan `Kategori_Hoax` digunakan untuk membantu pemeriksaan distribusi tersebut. Setelah pemeriksaan selesai, kolom berikut dihapus:
 
-Tahapan ini dilakukan untuk menyeragamkan format penulisan sehingga perbedaan huruf kapital tidak menjadi pembeda dalam pengolahan teks.
+- `Timestamp`
+- `Year`
+- `Kategori_Hoax`
+- `text_clean`
 
-### 3. TF-IDF Vectorization
+Penghapusan dilakukan karena kolom-kolom tersebut tidak digunakan sebagai input utama dalam pemodelan akhir.
 
-Pada pemodelan SVM, teks judul diubah menjadi representasi numerik menggunakan metode Term Frequency-Inverse Document Frequency (TF-IDF).
+### 3. Pemilihan Fitur dan Target
 
-Konfigurasi yang digunakan:
+Setelah proses cleaning dan pemilihan fitur, dataset akhir terdiri dari dua kolom, yaitu:
 
-| Parameter | Nilai |
-|---|---|
-| `max_features` | 20.000 |
-| `ngram_range` | (1, 2) |
-| `sublinear_tf` | True |
+- `Title` sebagai variabel input (X).
+- `hoax` sebagai variabel target (y).
 
 Implementasi:
 
 ```python
-from sklearn.feature_extraction.text import TfidfVectorizer
-
-tfidf = TfidfVectorizer(
-    max_features=20000,
-    ngram_range=(1, 2),
-    sublinear_tf=True
-)
-
-# TF-IDF dipelajari hanya dari data training
-x_train_tfidf = tfidf.fit_transform(X_train)
-
-# Validation dan testing menggunakan vectorizer yang sama
-x_val_tfidf = tfidf.transform(X_val)
-x_test_tfidf = tfidf.transform(X_test)
+X = data['Title']
+y = data['hoax']
 ```
 
-TF-IDF hanya dipelajari dari data training. Data validation dan testing menggunakan hasil transformasi dari proses training agar tidak terjadi kebocoran informasi dari data evaluasi ke proses pembentukan fitur.
+Dengan demikian, model menggunakan judul berita untuk memprediksi label klasifikasi.
 
-## 5.4 Data Splitting
+## 5.3 Data Splitting
 
 Data splitting dilakukan untuk membagi dataset menjadi tiga bagian, yaitu data training, validation, dan testing.
 
@@ -724,7 +712,7 @@ Strategi yang digunakan adalah pembagian data dengan perbandingan 70:15:15.
 |---|---:|---:|
 | Training | 70% | 21.897 |
 | Validation | 15% | 4.692 |
-| Test | 15% | 4.693 |
+| Testing | 15% | 4.693 |
 | **Total** | **100%** | **31.282** |
 
 Pembagian data dilakukan menggunakan fungsi `train_test_split()` dari library Scikit-learn melalui dua tahap pembagian.
@@ -761,7 +749,7 @@ X_val, X_test, y_val, y_test = train_test_split(
 )
 ```
 
-Distribusi kelas pada setiap bagian data:
+Distribusi kelas pada setiap bagian data sebelum balancing:
 
 | Dataset | Valid (0) | Hoaks (1) | Total |
 |---|---:|---:|---:|
@@ -772,41 +760,233 @@ Distribusi kelas pada setiap bagian data:
 
 Data training digunakan untuk mempelajari pola klasifikasi. Data validation digunakan untuk memantau performa dan memilih konfigurasi model, sedangkan data testing digunakan untuk evaluasi akhir model.
 
-## 5.5 Data Balancing
+## 5.4 Data Balancing
 
-Pada implementasi notebook yang tersedia, data balancing tidak dilakukan menggunakan teknik oversampling maupun undersampling.
+Data balancing dilakukan untuk mengatasi ketidakseimbangan kelas pada data training.
 
-Distribusi asli dataset tetap dipertahankan dengan jumlah data valid sebanyak 20.940 dan data hoaks sebanyak 10.342.
+Pada implementasi notebook digunakan teknik **Undersampling**, yaitu mengurangi jumlah data pada kelas mayoritas agar jumlahnya sama dengan kelas minoritas.
 
-Keputusan tersebut diterapkan pada eksperimen SVM yang tersedia. Evaluasi model tetap memperhatikan Precision, Recall, dan F1-Score untuk melihat kemampuan klasifikasi pada masing-masing kelas.
+Dalam proyek ini, kelas Valid (0) merupakan kelas mayoritas, sedangkan kelas Hoaks (1) merupakan kelas minoritas.
 
-Class Weight belum diterapkan pada proses pelatihan SVM dalam notebook.
+Tahapan yang dilakukan adalah:
 
-## 5.6 Ringkasan Data Preparation
+1. Menggabungkan fitur dan label dari data training.
+2. Memisahkan data berdasarkan kelas valid dan hoaks.
+3. Mengambil sampel kelas valid sebanyak jumlah data hoaks.
+4. Menggabungkan kembali kedua kelas.
+5. Mengacak data training hasil balancing.
 
-Tahapan data preparation dilakukan untuk memastikan dataset memiliki kualitas, struktur, dan format yang sesuai sebelum digunakan dalam proses pemodelan.
+Implementasi:
 
-Berikut ringkasan tahapan data preparation yang dilakukan:
+```python
+# Menggabungkan fitur dan label training
+train_data = pd.DataFrame({
+    'Title': X_train,
+    'hoax': y_train
+})
 
-| Tahapan | Apa yang dilakukan? | Mengapa dilakukan? | Bagaimana implementasinya? |
+# Memisahkan data berdasarkan kelas
+data_valid = train_data[train_data['hoax'] == 0]
+data_hoaks = train_data[train_data['hoax'] == 1]
+
+# Mengambil jumlah data yang sama
+data_valid = data_valid.sample(
+    n=len(data_hoaks),
+    random_state=42
+)
+
+# Menggabungkan kembali data
+train_balanced = pd.concat([
+    data_valid,
+    data_hoaks
+])
+
+# Mengacak data training
+train_balanced = train_balanced.sample(
+    frac=1,
+    random_state=42
+).reset_index(drop=True)
+
+# Memisahkan kembali fitur dan label
+X_train = train_balanced['Title']
+y_train = train_balanced['hoax']
+```
+
+### Hasil Balancing Data Training
+
+| Kategori | Sebelum Balancing | Setelah Balancing |
+|---|---:|---:|
+| Valid (0) | 14.658 | 7.239 |
+| Hoaks (1) | 7.239 | 7.239 |
+| **Total** | **21.897** | **14.478** |
+
+Balancing hanya diterapkan pada data training. Data validation dan testing tetap menggunakan distribusi aslinya agar evaluasi model dapat dilakukan menggunakan data yang tidak diseimbangkan.
+
+## 5.5 Stopword Removal
+
+Stopword removal merupakan tahapan preprocessing untuk menghapus kata-kata yang dianggap kurang memiliki informasi penting dalam proses klasifikasi teks.
+
+Pada proyek ini digunakan library Sastrawi untuk memperoleh daftar stopword bahasa Indonesia.
+
+Implementasi:
+
+```python
+from Sastrawi.StopWordRemover.StopWordRemoverFactory import (
+    StopWordRemoverFactory
+)
+
+factory = StopWordRemoverFactory()
+
+stopwords = set(factory.get_stop_words())
+
+# Mempertahankan kata negasi
+kata_penting = {
+    'tidak',
+    'bukan',
+    'belum',
+    'jangan'
+}
+
+stopwords = stopwords - kata_penting
+```
+
+Selanjutnya dibuat fungsi untuk menghapus stopword dari teks:
+
+```python
+def remove_stopwords(text):
+    if not isinstance(text, str):
+        return ""
+
+    words = re.findall(r'\b\w+\b', text.lower())
+
+    filtered_words = [
+        word for word in words
+        if word not in stopwords
+    ]
+
+    return ' '.join(filtered_words)
+```
+
+Penerapan stopword removal dilakukan pada data training, validation, dan testing.
+
+```python
+X_train = X_train.apply(remove_stopwords)
+X_val = X_val.apply(remove_stopwords)
+X_test = X_test.apply(remove_stopwords)
+```
+
+Dalam proses ini, kata negasi seperti `tidak`, `bukan`, `belum`, dan `jangan` dipertahankan karena dapat memengaruhi makna suatu pernyataan.
+
+Contoh hasil stopword removal:
+
+| Sebelum | Sesudah |
+|---|---|
+| informasi pengangkatan pppk tanpa tes | informasi pengangkatan pppk tes |
+| penemu listrik naufal rizky tidak dipedulikan jokowi | penemu listrik naufal rizky tidak dipedulikan jokowi |
+| pesan undian berhadiah dari pt pertamina | pesan undian berhadiah pt pertamina |
+
+## 5.6 Stemming
+
+Stemming merupakan proses mengubah kata yang memiliki imbuhan menjadi bentuk kata dasar.
+
+Pada proyek ini digunakan library **Sastrawi Stemmer** untuk melakukan proses stemming pada teks berbahasa Indonesia.
+
+Implementasi:
+
+```python
+from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
+
+factory = StemmerFactory()
+stemmer = factory.create_stemmer()
+```
+
+Untuk mempertahankan beberapa kata tertentu agar tidak berubah, digunakan daftar kata yang dilindungi (`kata_dilindungi`).
+
+Beberapa contoh kata yang dilindungi antara lain:
+
+- `pemilu`
+- `pemerintah`
+- `pemerintahan`
+- `meninggal`
+- `relawan`
+- `kejaksaan`
+- `kementerian`
+- `pernyataan`
+
+Selain itu, digunakan `lru_cache` untuk menyimpan hasil stemming kata yang telah diproses sehingga pemrosesan kata yang sama tidak perlu dilakukan berulang kali.
+
+Implementasi:
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def stem_kata(kata):
+    if kata in kata_dilindungi:
+        return kata
+
+    return stemmer.stem(kata)
+```
+
+Selanjutnya, dibuat fungsi stemming untuk memproses setiap kata dalam teks:
+
+```python
+def stemming(text):
+    if not isinstance(text, str):
+        return ""
+
+    return ' '.join(
+        stem_kata(kata) for kata in text.split()
+    )
+```
+
+Penerapan stemming dilakukan pada seluruh bagian data:
+
+```python
+X_train = X_train.apply(stemming)
+X_val = X_val.apply(stemming)
+X_test = X_test.apply(stemming)
+```
+
+Contoh hasil stemming:
+
+| Sebelum | Sesudah |
+|---|---|
+| pemerintah memberikan bantuan kepada masyarakat | pemerintah beri bantu kepada masyarakat |
+
+Penggunaan caching bertujuan mengurangi pemrosesan kata secara berulang sehingga proses stemming menjadi lebih efisien.
+
+## 5.7 Ringkasan Data Preparation
+
+Tahapan Data Preparation dilakukan untuk memastikan dataset memiliki kualitas, struktur, dan format yang sesuai sebelum digunakan dalam proses pemodelan.
+
+Berikut ringkasan tahapan Data Preparation yang dilakukan:
+
+| Tahapan | Apa yang Dilakukan? | Mengapa Dilakukan? | Implementasi |
 |---|---|---|---|
-| **Data Cleaning** | Menangani missing values pada `Title`, menghapus judul duplikat, dan mengonversi `Timestamp` menjadi format tanggal. | Memastikan data memiliki informasi utama yang dibutuhkan dan mengurangi redundansi data. | Menggunakan `dropna()`, `drop_duplicates()`, dan `pd.to_datetime()`. |
-| **Feature Engineering** | Memilih `Title` sebagai fitur input dan `hoax` sebagai target klasifikasi serta menghapus fitur yang tidak digunakan. | Memusatkan proses klasifikasi pada judul berita dan menghindari penggunaan metadata yang tidak diperlukan. | Menggunakan pemilihan kolom pada DataFrame Pandas. |
-| **Data Transformation** | Menghapus penanda kategori di awal judul, mengubah teks menjadi huruf kecil, dan mengubah teks menjadi representasi numerik untuk SVM. | Mengurangi petunjuk label yang terdapat pada penanda kategori dan membuat teks dapat diproses oleh algoritma. | Menggunakan Regex, `str.lower()`, dan `TfidfVectorizer()`. |
-| **Data Splitting** | Membagi dataset menjadi training, validation, dan testing dengan perbandingan 70:15:15. | Memisahkan data untuk pembelajaran, pemantauan performa, dan evaluasi akhir model. | Menggunakan `train_test_split()` sebanyak dua tahap dengan `stratify` dan `random_state=42`. |
-| **Data Balancing** | Tidak melakukan oversampling maupun undersampling. | Mempertahankan distribusi kelas asli pada dataset yang digunakan dalam eksperimen. | Menggunakan data asli tanpa menerapkan teknik penyeimbangan kelas. |
+| **Data Cleaning** | Menangani missing values dan menghapus data duplikat. | Memastikan data memiliki informasi utama yang dibutuhkan dan mengurangi redundansi. | `dropna()` dan `drop_duplicates()` |
+| **Feature Engineering** | Memilih `Title` sebagai fitur input dan `hoax` sebagai target. | Memusatkan klasifikasi pada judul berita. | Pemilihan kolom Pandas |
+| **Text Cleaning** | Menghapus penanda kategori di awal judul. | Mengurangi petunjuk kategori yang terdapat pada judul. | Regular Expression (Regex) |
+| **Lowercasing** | Mengubah seluruh teks menjadi huruf kecil. | Menyeragamkan format penulisan. | `str.lower()` |
+| **Timestamp Processing** | Menyeragamkan format tanggal dan memeriksa distribusi tahun. | Memastikan data tanggal dapat diperiksa dengan format yang konsisten. | `pd.to_datetime()` |
+| **Data Splitting** | Membagi data menjadi training, validation, dan testing dengan perbandingan 70:15:15. | Memisahkan proses pembelajaran dan evaluasi. | `train_test_split()` |
+| **Data Balancing** | Menyeimbangkan kelas pada data training. | Mengurangi ketimpangan jumlah kelas ketika proses pelatihan. | Undersampling |
+| **Stopword Removal** | Menghapus kata yang kurang informatif dan mempertahankan kata negasi. | Mengurangi kata yang kurang berkontribusi terhadap klasifikasi tanpa menghilangkan kata negasi penting. | Sastrawi StopWordRemover |
+| **Stemming** | Mengubah kata berimbuhan menjadi kata dasar. | Menyeragamkan bentuk kata dalam teks. | Sastrawi Stemmer dan `lru_cache` |
 
 ### Kesimpulan Data Preparation
 
 Berdasarkan seluruh tahapan yang telah dilakukan, dataset berhasil dipersiapkan dari 31.353 data awal menjadi 31.282 data setelah proses penanganan missing values dan penghapusan duplikat.
 
-Fitur yang digunakan untuk pemodelan akhir adalah judul berita (`Title`) sebagai input dan kolom `hoax` sebagai target klasifikasi.
+Fitur yang digunakan untuk pemodelan adalah judul berita (`Title`) sebagai input dan kolom `hoax` sebagai target klasifikasi.
 
-Proses transformasi teks dilakukan melalui penghapusan penanda kategori pada awal judul dan lowercasing. Pada model SVM, teks kemudian ditransformasikan menggunakan TF-IDF dengan konfigurasi `max_features=20000`, `ngram_range=(1, 2)`, dan `sublinear_tf=True`.
+Dataset kemudian dibagi menjadi training, validation, dan testing menggunakan perbandingan 70:15:15 dengan metode stratified split dan `random_state=42`.
 
-Dataset selanjutnya dibagi menjadi training, validation, dan testing menggunakan perbandingan 70:15:15 dengan metode stratified split dan `random_state=42`.
+Pada data training dilakukan undersampling sehingga jumlah data berkurang dari 21.897 menjadi 14.478 data dengan distribusi kelas yang seimbang, yaitu 7.239 data valid dan 7.239 data hoaks.
 
-Dengan demikian, tahapan Data Preparation telah diselesaikan dan dataset telah siap digunakan dalam proses pemodelan sesuai kebutuhan masing-masing algoritma.
+Selanjutnya, teks diproses melalui tahapan stopword removal dan stemming menggunakan library Sastrawi. Kata negasi tetap dipertahankan agar makna pernyataan tidak berubah secara berlebihan.
+
+Dengan demikian, tahapan Data Preparation telah dilakukan dan data siap digunakan untuk proses pemodelan Machine Learning.
 
 ## 6. MODELING [M + O]
 
