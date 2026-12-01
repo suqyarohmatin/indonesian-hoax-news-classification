@@ -3,7 +3,7 @@
 ## INFORMASI PROYEK
 
 **Judul Proyek:**  
-Klasifikasi Berita Hoaks Berbahasa Indonesia Menggunakan Machine Learning dan Deep Learning
+Klasifikasi Judul Berita Hoaks Berbahasa Indonesia Menggunakan Machine Learning dan Deep Learning
 
 **Anggota Kelompok:**
 1. Rayyan Afif / 244311025
@@ -139,11 +139,11 @@ Pada tahap Optimization dilakukan penyesuaian distribusi kelas pada data trainin
 
 Permasalahan yang diangkat dalam proyek ini dirumuskan sebagai berikut:
 
-1. **Efisiensi Verifikasi Teks:** Bagaimana membangun model klasifikasi otomatis yang dapat membedakan berita hoaks dan berita valid berbahasa Indonesia berdasarkan judul berita secara cepat dan tepat sehingga dapat membantu proses penyaringan informasi?
+1. **Efisiensi Verifikasi Teks:** Bagaimana membangun model klasifikasi otomatis yang dapat membedakan judul berita hoaks dan berita valid berbahasa Indonesia berdasarkan judul berita secara cepat dan tepat sehingga dapat membantu proses penyaringan informasi?
 
-2. **Kinerja Model:** Bagaimana menerapkan algoritma Machine Learning untuk mengklasifikasikan berita hoaks berbahasa Indonesia berdasarkan pola kata pada judul berita?
+2. **Kinerja Model:** Bagaimana menerapkan algoritma Machine Learning untuk mengklasifikasikan judul berita hoaks berbahasa Indonesia berdasarkan pola kata pada judul berita?
 
-3. **Penanganan Unstructured Text dan Imbalanced Data:** Bagaimana menerapkan teknik preprocessing dan ekstraksi fitur teks yang sesuai untuk mengolah variasi kosakata serta menangani ketidakseimbangan kelas pada dataset berita berbahasa Indonesia?
+3. **Penanganan Unstructured Text dan Imbalanced Data:** Bagaimana menerapkan teknik preprocessing dan ekstraksi fitur teks yang sesuai untuk mengolah variasi kosakata serta menangani ketidakseimbangan kelas pada dataset judul berita berbahasa Indonesia?
 
 4. **Kemampuan Generalisasi Model:** Bagaimana kemampuan model dalam melakukan klasifikasi terhadap data yang belum pernah digunakan selama proses training dengan mempertimbangkan keterkaitan antara sumber dataset dan label klasifikasi?
 
@@ -154,7 +154,7 @@ Permasalahan dirumuskan menggunakan kerangka Learning Problem sebagai berikut:
 | Komponen | Pertanyaan Panduan | Jawaban |
 |---|---|---|
 | **Target** | Apa yang diprediksi? Jenis tugas apa yang digunakan? | Target prediksi berupa label kategori berita biner, yaitu Hoaks (1) atau Valid/Non-Hoaks (0). Jenis tugas: Supervised Learning - Binary Text Classification. |
-| **Objective** | Apa yang dioptimalkan? Apa metrik keberhasilan utama? | Mengoptimalkan kemampuan model dalam membedakan berita valid dan hoaks. Metrik evaluasi yang diperhatikan meliputi Accuracy, Precision, Recall, dan F1-Score, terutama pada kelas hoaks. |
+| **Objective** | Apa yang dioptimalkan? Apa metrik keberhasilan utama? | Mengoptimalkan kemampuan model dalam membedakan judul berita valid dan hoaks. Metrik evaluasi yang diperhatikan meliputi Accuracy, Precision, Recall, dan F1-Score, terutama pada kelas hoaks. |
 | **Data** | Apa sumber, ukuran, jenis, dan asumsi data? | Sumber data berasal dari Kaggle, yaitu Indonesian Fact and Hoax Political News. Jumlah data awal adalah 31.353 baris dan setelah cleaning menjadi 31.282 baris. Fitur pemodelan adalah judul berita (`Title`) dengan target `hoax`. |
 
 Jenis pembelajaran yang digunakan adalah **Supervised Learning - Binary Text Classification**, yaitu proses pembelajaran menggunakan data yang telah memiliki label untuk memprediksi kategori berita.
@@ -163,7 +163,7 @@ Jenis pembelajaran yang digunakan adalah **Supervised Learning - Binary Text Cla
 
 Tujuan proyek dirumuskan sebagai berikut:
 
-1. Membangun model Machine Learning untuk memprediksi berita hoaks berdasarkan pola judul berita.
+1. Membangun model Machine Learning untuk memprediksi judul berita hoaks berdasarkan pola judul berita.
 2. Melakukan analisis dan eksplorasi terhadap dataset berita berbahasa Indonesia.
 3. Menerapkan teknik preprocessing untuk mengolah teks judul berita.
 4. Menggunakan metode ekstraksi fitur yang sesuai untuk klasifikasi teks.
@@ -1216,64 +1216,108 @@ Dari segi waktu pelatihan, Multinomial Naive Bayes membutuhkan waktu sekitar **0
 
 #### 6.2.1 Deskripsi Model  **[M]**
 
-**Nama Model:** [Nama model, misal: Random Forest / XGBoost]  
+**Nama Model:** Support Vector Machine (SVM) dengan kernel Radial Basis Function (RBF).  
 **Teori Singkat:**  
-[Jelaskan bagaimana algoritma ini bekerja]
+SVM merupakan algortima supervised learning yang digunakan untuk mengelompokkan data ke dalam kelas tertentu. SVM bekerja degan cara mencari batas pemisah terbaik antara kelas berdasarkan jarak antar data.
+
+Pada Penelitian ini, SVM digunakan untuk klasifikasi judul berita menjadi dua kelas, yaitu Non-Hoaks(0) dan Hoaks(1). Sebelum diproses SVM, judul berita diubah menjadi angka menggunakan TF-IDF.
 
 **Alasan Pemilihan:**  
-[Mengapa memilih model ini?]
+SVM dipilih karena cocok untuk klasifikasi teks dengan jumlah fitur yang banyak dan mampu membedakan pola antar kelas.
 
 **Keunggulan:**
-- [Sebutkan keunggulan]
+- Cocok untuk klasifikasi teks.
+- Mampu menangani banyak fitur.
+- Memiliki parameter yang dapat diatur untuk meningkatkan performa.
 
 **Kelemahan:**
-- [Sebutkan kelemahan]
-
+- Proses pelatihan bisa membutuhkan waktu yang lama.
+- Performa dipegaruhi pemilihan parameter.
+- Kernel RBF lebih sulit dijelaskan dibandingkan kernel linear.
+  
 #### 6.2.2 Hypothesis Space & Inductive Bias  **[M]**
 
-- **Model family / arsitektur:** [misal: ensemble pohon keputusan]
-- **Hypothesis space:** [fungsi non-linear piecewise, interaksi fitur otomatis, dll.]
-- **Inductive bias / asumsi:** [misal: data tabular dengan struktur ambang/threshold]
-- **Perbandingan dengan baseline:** [apa yang bisa dipelajari model ini yang tidak bisa baseline?]
+- **Model family / arsitektur:** SVM dengan kernel RBF menggunakan fitur TF-IDF.
+- **Hypothesis space:** Model dapat membentuk batas pemisah non-linear untuk membedakan kelas Non-Hoaks dan Hoaks.
+- **Inductive bias / asumsi:** SVM mencari batas pemisah terbaik antar kelas, sedangkan kernel RBF memungkinkan model mempelajari pola yang lebih kompleks.
+- **Perbandingan dengan baseline:** Multinomial Naive Bayes menggunakan pendekatan probabilitas, sedangkan SVM menggunakan batas pemisah antar kelas.
 
 #### 6.2.3 Implementasi (Ringkas)  **[M]**
 ```python
-# Contoh kode
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import LinearSVC
 
-model_advanced = RandomForestClassifier(
-    n_estimators=100,
-    max_depth=10,
-    random_state=42
+# Buat model SVM
+svm_model = LinearSVC(
+    C=1.0,
+    random_state = 42
 )
-model_advanced.fit(X_train, y_train)
-y_pred_advanced = model_advanced.predict(X_test)
+
+# Training
+svm_model.fit(x_train_tfidf, y_train)
 ```
 
 #### 6.2.4 Optimization: Hyperparameter Tuning  **[O]**
 
-**Parameter yang digunakan:**
-```
-[Tuliskan parameter penting, contoh:]
-- n_estimators: 100
-- max_depth: 10
-- learning_rate: 0.1
-- min_samples_split: 2
-```
+Hyperparameter tuning dilakukan menggunakan Grid Search dengan 5-Fold Cross Validation.
 
-**Hyperparameter Tuning (WAJIB minimal 1 metode sederhana):**
-- Metode: [Grid Search / Random Search / Bayesian Optimization]
-- Search space: [rentang parameter yang dicoba]
-- Skema validasi: [k-fold CV / validation set]
-- Best parameters: [...]
-- Skor validasi sebelum vs sesudah tuning: [...]
+Search Space:
+- C: [0.01, 0.1, 1, 10, 100]
+- kernel: ['linear', 'rbf']
+- ngram_range: [(1,1), (1,2), (1,3)]
+- max_features: 20000 (tetap)
+
+Hasil Tuning:
+- Metode: Grid Search
+- Jumlah kombinasi: 30
+- Skema validasi: 5-Fold Cross Validation
+- Best Parameters: C=10, kernel='rbf', ngram_range=(1,1)
+
+**Perbandingan Sebelum dan Sesudah Tuning:**
+
+| Metrik | Sebelum Tuning | Sesudah Tuning |
+|---|---:|---:|
+| Accuracy | 95,38% | 95,06% |
+| Precision Hoaks | 91,48% | 89,85% |
+| Recall Hoaks | 94,84% | 95,87% |
+| F1-Score Hoaks | 93,13% | 92,76% |
+
+Hasil menunjukkan bahwa tuning meningkatkan recall kelas Hoaks dari 94,84% menjadi 95,87%. Namun, accuracy, precision, dan F1-score mengalami sedikit penurunan. Dengan demikian, tuning belum meningkatkan seluruh metrik evaluasi.
 
 #### 6.2.5 Kontrol Overfitting  **[O]**
-[Jelaskan regularisasi/pembatasan kompleksitas yang dipakai, misal: max_depth, min_samples_leaf, early stopping pada boosting]
+
+Kontrol overfitting dilakukan dengan mengatur parameter regularisasi `C`. Pengujian dilakukan menggunakan C=0.1, C=1, dan C=10.
+
+**Hasil Pengujian:**
+
+| C | Train Accuracy | Validation Accuracy | Train F1 | Validation F1 |
+|---:|---:|---:|---:|---:|
+| 0.1 | 91,85% | 88,53% | 92,26% | 84,81% |
+| 1 | 99,46% | 94,48% | 99,46% | 91,96% |
+| 10 | 99,99% | 95,06% | 99,99% | 92,76% |
+
+C=10 menghasilkan F1-score validation tertinggi sebesar 92,76%. Namun, terdapat perbedaan antara performa training dan validation yang menunjukkan bahwa model masih memiliki indikasi overfitting.
 
 #### 6.2.6 Hasil Model  **[O → P]**
 
-**[Tuliskan hasil pada validation set; evaluasi akhir dijelaskan di Bab 7]**
+Evaluasi dilakukan pada validation set menggunakan konfigurasi terbaik hasil Grid Search, yaitu SVM dengan kernel RBF, C=10, dan unigram.
+
+**Hasil Evaluasi:**
+
+| Metrik | Non-Hoaks | Hoaks |
+|---|---:|---:|
+| Precision | 97,89% | 89,85% |
+| Recall | 94,65% | 95,87% |
+| F1-Score | 96,24% | 92,76% |
+
+**Metrik Keseluruhan:**
+
+| Metrik | Hasil |
+|---|---:|
+| Accuracy | 95,06% |
+| Macro F1-Score | 94,50% |
+| Weighted F1-Score | 95,09% |
+
+Model memperoleh accuracy sebesar 95,06% pada validation set dengan recall kelas Hoaks sebesar 95,87%. Hasil ini menunjukkan bahwa model mampu mengenali sebagian besar berita Hoaks pada data validation.
 
 ---
 
