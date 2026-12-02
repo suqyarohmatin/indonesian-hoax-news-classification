@@ -1300,6 +1300,114 @@ Kondisi tersebut berpotensi menyebabkan model mempelajari karakteristik sumber b
 
 Oleh karena itu, hasil evaluasi perlu diinterpretasikan berdasarkan karakteristik dataset yang digunakan dan belum dapat dianggap sebagai bukti bahwa model mampu memverifikasi kebenaran berita secara independen dari berbagai sumber.
 
+#### 6.1.6 Hyperparameter Tuning Baseline Model [O]
+
+Setelah memperoleh hasil evaluasi awal, dilakukan proses *hyperparameter tuning* pada model Multinomial Naive Bayes. Proses ini bertujuan untuk mencari kombinasi parameter yang memberikan performa klasifikasi terbaik, khususnya dalam mengenali berita hoaks.
+
+Pada eksperimen awal, model menggunakan konfigurasi `alpha=1.0` dan `fit_prior=True`. Melalui proses tuning, dilakukan pengujian terhadap beberapa kombinasi nilai parameter untuk mengetahui apakah performa model dapat ditingkatkan.
+
+**Parameter yang Diuji:**
+
+Proses pencarian parameter menggunakan metode Grid Search dengan kombinasi berikut:
+
+| Parameter | Nilai yang Diuji | Keterangan |
+|---|---|---|
+| `alpha` | 0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0 | Mengatur tingkat additive smoothing pada Multinomial Naive Bayes. |
+| `fit_prior` | True, False | Menentukan apakah probabilitas prior kelas dihitung berdasarkan distribusi data training. |
+
+Dengan kombinasi tersebut, terdapat 14 kombinasi parameter yang diuji.
+
+**Metode Hyperparameter Tuning:**
+
+Pencarian parameter terbaik dilakukan menggunakan `GridSearchCV` dengan strategi 5-Fold Stratified Cross Validation.
+
+Konfigurasi yang digunakan adalah:
+
+| Komponen | Konfigurasi |
+|---|---|
+| Metode pencarian | Grid Search |
+| Cross Validation | 5-Fold Stratified |
+| Scoring | F1-Score |
+| Shuffle | True |
+| Random State | 42 |
+| Jumlah kombinasi parameter | 14 |
+| Total proses fitting | 70 kali |
+
+F1-Score digunakan sebagai metrik utama karena penelitian ini berfokus pada klasifikasi berita hoaks. Metrik tersebut mempertimbangkan keseimbangan antara precision dan recall sehingga model tidak hanya dinilai berdasarkan jumlah prediksi yang benar secara keseluruhan.
+
+Pada eksperimen tuning menggunakan Pipeline TF-IDF dan Multinomial Naive Bayes, proses TF-IDF dimasukkan ke dalam pipeline agar proses ekstraksi fitur dilakukan bersama model pada setiap fold cross validation.
+
+**Hasil Grid Search:**
+
+Berdasarkan hasil pencarian parameter, diperoleh konfigurasi terbaik sebagai berikut:
+
+| Parameter | Konfigurasi Terbaik |
+|---|---|
+| `alpha` | 0.5 |
+| `fit_prior` | True |
+| Best Cross Validation F1-Score | 0.9278 |
+| Waktu tuning | 62.06 detik |
+
+Hasil tersebut menunjukkan bahwa kombinasi `alpha=0.5` dan `fit_prior=True` memberikan nilai F1-Score cross validation tertinggi pada eksperimen Pipeline TF-IDF dan Multinomial Naive Bayes.
+
+Sebagai catatan, eksperimen awal menggunakan matriks TF-IDF yang telah tersedia juga menghasilkan parameter terbaik yang sama, dengan Best CV F1-Score sebesar 0.9302 dan waktu tuning 4.19 detik. Hasil tersebut merupakan eksperimen terpisah dari pencarian parameter menggunakan Pipeline.
+
+**Perbandingan Baseline dan Tuned Naive Bayes:**
+
+Setelah memperoleh parameter terbaik, model hasil tuning dibandingkan dengan model baseline menggunakan validation set yang terdiri dari 4.692 data.
+
+Hasil perbandingan ditampilkan pada tabel berikut:
+
+| Metrik | Baseline Naive Bayes | Tuned Naive Bayes |
+|---|---:|---:|
+| Accuracy | 94.03% | 94.03% |
+| Precision Hoaks | 90.15% | 89.84% |
+| Recall Hoaks | 92.01% | 92.39% |
+| F1-Score Hoaks | 91.07% | 91.10% |
+
+Berdasarkan hasil tersebut, model hasil tuning memperoleh accuracy yang sama dengan model baseline, yaitu 94.03%.
+
+Pada kelas hoaks, nilai precision mengalami penurunan dari 90.15% menjadi 89.84%. Namun, recall meningkat dari 92.01% menjadi 92.39%, sedangkan F1-Score meningkat dari 91.07% menjadi 91.10%.
+
+Peningkatan F1-Score tersebut menunjukkan bahwa tuning memberikan sedikit perbaikan dalam keseimbangan precision dan recall pada kelas hoaks. Meskipun demikian, peningkatan yang diperoleh relatif kecil sehingga tuning belum menghasilkan peningkatan performa yang signifikan secara keseluruhan.
+
+**Classification Report Tuned Naive Bayes:**
+
+Hasil evaluasi model setelah tuning menghasilkan nilai sebagai berikut:
+
+| Kelas | Precision | Recall | F1-Score | Support |
+|---|---:|---:|---:|---:|
+| Non-Hoaks | 0.9619 | 0.9484 | 0.9551 | 3.141 |
+| Hoaks | 0.8984 | 0.9239 | 0.9110 | 1.551 |
+| Macro Average | 0.9302 | 0.9362 | 0.9331 | 4.692 |
+| Weighted Average | 0.9409 | 0.9403 | 0.9405 | 4.692 |
+
+Model Tuned Naive Bayes memperoleh accuracy sebesar **94.03%** pada validation set.
+
+Pada kelas hoaks, model memperoleh precision sebesar 89.84%, recall sebesar 92.39%, dan F1-Score sebesar 91.10%. Hasil tersebut menunjukkan bahwa model mampu mengenali sebagian besar berita hoaks pada data validation, meskipun masih terdapat sejumlah kesalahan klasifikasi.
+
+**Penyimpanan Model dan Hasil Eksperimen:**
+
+Model hasil tuning disimpan menggunakan library Joblib dengan nama:
+
+`multinomial_naive_bayes_tuned.joblib`
+
+Selain model, hasil perbandingan dan hasil Grid Search juga disimpan dalam format CSV, yaitu:
+
+- `nb_baseline_vs_tuning.csv`
+- `nb_grid_search_results.csv`
+
+Penyimpanan tersebut dilakukan agar model hasil tuning dan hasil eksperimen dapat digunakan kembali tanpa harus mengulangi seluruh proses pencarian parameter.
+
+**Kesimpulan Hyperparameter Tuning:**
+
+Berdasarkan eksperimen yang telah dilakukan, parameter terbaik untuk Multinomial Naive Bayes adalah `alpha=0.5` dan `fit_prior=True`.
+
+Hasil tuning menunjukkan peningkatan F1-Score kelas hoaks dari 91.07% menjadi 91.10%, sementara accuracy tetap sebesar 94.03%. Hal ini menunjukkan bahwa proses tuning berhasil memberikan sedikit peningkatan pada performa model, khususnya dalam keseimbangan precision dan recall kelas hoaks.
+
+Namun, peningkatan tersebut masih relatif kecil. Oleh karena itu, Multinomial Naive Bayes tetap digunakan sebagai model baseline untuk dibandingkan dengan model lanjutan, yaitu Linear Support Vector Machine dan Bidirectional LSTM.
+
+Seluruh hasil evaluasi pada bagian ini merupakan hasil pengujian menggunakan validation set, bukan test set. Evaluasi akhir tetap perlu dilakukan menggunakan test set untuk mengetahui kemampuan generalisasi model.
 
 ### 6.2 Model 2 — ML / Advanced Model
 
