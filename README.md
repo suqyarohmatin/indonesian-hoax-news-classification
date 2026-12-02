@@ -1639,11 +1639,11 @@ Notebook menghasilkan dua visualisasi untuk memantau proses training model terba
 
 **1. Training & Validation Loss**
 
-![Training dan Validation Loss - BiLSTM](docs/images/training_validation_loss.png)
+![Training dan Validation Loss - BiLSTM](Docs/images/training_validation_loss.png)
 
 **2. Training & Validation Accuracy**
 
-![Training dan Validation Accuracy - BiLSTM](docs/images/training_validation_accuracy.png)
+![Training dan Validation Accuracy - BiLSTM](Docs/images/training_validation_accuracy.png)
 
 **Analisis Training:**
 
