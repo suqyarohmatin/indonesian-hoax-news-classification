@@ -1412,133 +1412,322 @@ Model memperoleh accuracy sebesar 95,06% pada validation set dengan recall kelas
 
 ### 6.3 Model 3 — Deep Learning Model (WAJIB)
 
-#### 6.3.1 Deskripsi Model  **[M]**
+#### 6.3.1 Deskripsi Model **[M]**
 
-**Nama Model:** [Nama arsitektur, misal: CNN / LSTM / MLP]
+**Nama Model:** Bidirectional Long Short-Term Memory (BiLSTM)
 
-** (Centang) Jenis Deep Learning: **
+**Jenis Deep Learning:**
 - [ ] Multilayer Perceptron (MLP) - untuk tabular
 - [ ] Convolutional Neural Network (CNN) - untuk image
-- [ ] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
+- [x] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
 - [ ] Transfer Learning - untuk image
 - [ ] Transformer-based - untuk NLP
 - [ ] Autoencoder - untuk unsupervised
 - [ ] Neural Collaborative Filtering - untuk recommender
 
-**Alasan Pemilihan:**  
-[Mengapa arsitektur ini cocok untuk dataset Anda?]
+**Alasan Pemilihan:**
 
-#### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias  **[M]**
+Model Bidirectional LSTM dipilih karena data yang digunakan berupa teks judul berita yang memiliki urutan kata. LSTM dapat mempelajari hubungan antar kata dalam suatu urutan teks, sedangkan Bidirectional LSTM memproses urutan kata dari dua arah, yaitu maju dan mundur.
 
-**Inductive bias arsitektur:** [misal: CNN → lokalitas & translation invariance; LSTM → ketergantungan sekuensial; MLP → tanpa asumsi struktur]  
-**Hypothesis space:** [kapasitas model: jumlah layer, unit, parameter]
+Dengan demikian, model diharapkan dapat memahami konteks kata dari kedua arah untuk membantu mengklasifikasikan judul berita ke dalam dua kelas, yaitu Non-Hoaks dan Hoaks.
+
+#### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias **[M]**
+
+**Inductive bias arsitektur:**
+
+BiLSTM memiliki inductive bias berupa pemrosesan data secara sekuensial. Model mempelajari hubungan dan ketergantungan antar kata berdasarkan urutan kemunculannya. Penggunaan dua arah memungkinkan model mempelajari konteks dari kata-kata sebelum dan sesudah suatu kata.
+
+**Hypothesis space:**
+
+Kapasitas model ditentukan oleh ukuran vocabulary, dimensi embedding, jumlah unit LSTM, serta jumlah neuron pada Dense Layer.
+
+Konfigurasi arsitektur yang digunakan:
+- Vocabulary size: 12.491 kata.
+- Panjang input: 13 token.
+- Embedding dimension: 100.
+- Bidirectional LSTM: 64 unit pada setiap arah.
+- Dense layer: 32 neuron.
+- Output layer: 1 neuron dengan aktivasi sigmoid.
+- Total parameter arsitektur: 1.337.741 parameter.
 
 **Deskripsi Layer:**
 
-[Jelaskan arsitektur secara detail atau buat tabel]
+| No. | Layer | Konfigurasi | Output Shape |
+|---|---|---|---|
+| 1 | Input | Input shape = (13,) | (None, 13) |
+| 2 | Embedding | Input dim = 12.491, output dim = 100, mask_zero = True | (None, 13, 100) |
+| 3 | SpatialDropout1D | Dropout = 0,2 | (None, 13, 100) |
+| 4 | Bidirectional LSTM | 64 unit, return_sequences = False | (None, 128) |
+| 5 | Dense | 32 unit, activation = ReLU | (None, 32) |
+| 6 | Dropout | Dropout = 0,3 | (None, 32) |
+| 7 | Output Dense | 1 unit, activation = Sigmoid | (None, 1) |
 
-**Contoh:**
-```
-1. Input Layer: shape (224, 224, 3)
-2. Conv2D: 32 filters, kernel (3,3), activation='relu'
-3. MaxPooling2D: pool size (2,2)
-4. Conv2D: 64 filters, kernel (3,3), activation='relu'
-5. MaxPooling2D: pool size (2,2)
-6. Flatten
-7. Dense: 128 units, activation='relu'
-8. Dropout: 0.5
-9. Dense: 10 units, activation='softmax'
+Arsitektur menggunakan Embedding untuk mengubah token menjadi representasi vektor. Selanjutnya, SpatialDropout1D digunakan untuk mengurangi ketergantungan berlebihan terhadap fitur tertentu. Bidirectional LSTM mempelajari konteks teks dari dua arah, kemudian Dense Layer memproses hasilnya sebelum menghasilkan prediksi klasifikasi.
 
-Total parameters: [jumlah]
-Trainable parameters: [jumlah]
-```
+#### 6.3.3 Input & Preprocessing Khusus **[M]**
 
-#### 6.3.3 Input & Preprocessing Khusus  **[M]**
+**Input shape:**
 
-**Input shape:** [Sebutkan dimensi input]  
-**Preprocessing khusus untuk DL:**
-- [Sebutkan preprocessing khusus seperti normalisasi, augmentasi, dll.]
+- Input setiap data: (13,)
+- Bentuk data training: (14.478, 13)
+- Bentuk data validation: (4.692, 13)
+- Bentuk data testing: (4.693, 13)
 
-#### 6.3.4 Optimization: Konfigurasi Training  **[O]**
+**Preprocessing khusus untuk Deep Learning:**
+
+Preprocessing dilakukan dengan mengubah teks menjadi urutan angka agar dapat diproses oleh model BiLSTM.
+
+Tahapan preprocessing yang dilakukan:
+
+1. **Memuat data:** Mengambil data training, validation, dan testing dari hasil preprocessing sebelumnya.
+2. **Tokenization:** Menggunakan `Tokenizer` dari TensorFlow Keras dengan konfigurasi `num_words = 20000` dan `oov_token = '<OOV>'`.
+3. **Fitting Tokenizer:** Tokenizer hanya dilatih menggunakan data training untuk menghindari kebocoran informasi dari data validation dan testing.
+4. **Sequence Conversion:** Mengubah teks menjadi urutan angka berdasarkan indeks kata dalam vocabulary.
+5. **Menentukan panjang input:** Menetapkan `MAX_LEN = 13` berdasarkan persentil ke-95 dari panjang sequence data training.
+6. **Handling Empty Sequence:** Sequence yang tidak menghasilkan token diganti dengan indeks token `<OOV>`.
+7. **Padding dan Truncating:** Menggunakan `pad_sequences` dengan konfigurasi `padding = 'post'` dan `truncating = 'post'`.
+
+**Hasil preprocessing:**
+
+- MAX_WORDS: 20.000
+- Vocabulary size aktual: 12.491 kata
+- MAX_LEN: 13 token
+- Padding: Post-padding
+- Truncating: Post-truncating
+
+Setelah preprocessing, seluruh data memiliki panjang sequence yang sama, yaitu 13 token, sehingga dapat digunakan sebagai input model BiLSTM.
+
+#### 6.3.4 Optimization: Konfigurasi Training **[O]**
 
 **Training Configuration:**
+
+Konfigurasi training yang digunakan pada eksperimen BiLSTM adalah:
+
+```text
+- Optimizer: Adam
+- Learning rate: 0.0005 (konfigurasi eksperimen terbaik)
+- Loss function: binary_crossentropy
+- Metrics: accuracy
+- Batch size: 32
+- Maximum epochs: 10
+- Validation data: Menggunakan validation set terpisah
+- Early Stopping:
+    - Monitor: val_loss
+    - Patience: 3
+    - Restore best weights: True
+- ReduceLROnPlateau:
+    - Monitor: val_loss
+    - Factor: 0.5
+    - Patience: 2
+    - Minimum learning rate: 0.00001
+- Regularisasi:
+    - SpatialDropout1D: 0.2
+    - Dropout: 0.3
 ```
-- Optimizer: Adam / SGD / RMSprop
-- Learning rate: [nilai]
-- Loss function: [categorical_crossentropy / mse / binary_crossentropy / etc.]
-- Metrics: [accuracy / mae / etc.]
-- Batch size: [nilai]
-- Epochs: [nilai]
-- Validation split: [nilai] atau menggunakan validation set terpisah
-- Callbacks: [EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, etc.]
-- Regularisasi: [Dropout / L2 / BatchNorm / augmentasi]
-```
 
-**Eksperimen optimasi (minimal 2 konfigurasi dibandingkan):**
+Jumlah epoch ditetapkan maksimal 10, tetapi proses training dapat berhenti lebih awal apabila nilai validation loss tidak mengalami perbaikan sesuai konfigurasi EarlyStopping.
 
-| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
-|------------|---------------|------------|--------------|----------|------------|
-| Exp-1 | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Exp-2 | [ ] | [ ] | [ ] | [ ] | [ ] |
+**Eksperimen optimasi (perbandingan 2 konfigurasi):**
 
-#### 6.3.5 Implementasi (Ringkas)  **[M + O]**
+| Eksperimen | Learning Rate | Batch Size | Dropout | Val Loss | Val Accuracy | Val F1 Hoaks |
+|---|---:|---:|---:|---:|---:|---:|
+| Exp-1 | 0.001 | 32 | 0.3 | 0.1499 | 0.9454 | 0.9207 |
+| Exp-2 | 0.0005 | 32 | 0.3 | 0.1451 | 0.9506 | 0.9266 |
 
-**Framework:** TensorFlow/Keras / PyTorch
+**Analisis hasil eksperimen:**
+
+Berdasarkan hasil perbandingan, Exp-2 dipilih sebagai konfigurasi terbaik karena menghasilkan validation loss lebih rendah, yaitu 0.1451, serta validation accuracy sebesar 0.9506 dan F1-score kelas Hoaks sebesar 0.9266.
+
+Pemilihan model terbaik dilakukan berdasarkan nilai F1-score kelas Hoaks, kemudian validation loss sebagai pertimbangan berikutnya. Dengan demikian, Exp-2 digunakan sebagai model BiLSTM terbaik.
+
+#### 6.3.5 Implementasi (Ringkas) **[M + O]**
+
+**Framework:** TensorFlow/Keras
+
+Implementasi model menggunakan arsitektur Sequential dari TensorFlow Keras.
+
 ```python
-# Contoh kode TensorFlow/Keras
-import tensorflow as tf
-from tensorflow import keras
+def build_bilstm(learning_rate=0.001, dense_dropout=0.3):
 
-model_dl = keras.Sequential([
-    keras.layers.Dense(128, activation='relu', input_shape=(input_dim,)),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(num_classes, activation='softmax')
-])
+    model = Sequential([
+        Input(shape=(MAX_LEN,)),
 
-model_dl.compile(
-    optimizer='adam',
-    loss='categorical_crossentropy',
-    metrics=['accuracy']
+        Embedding(
+            input_dim=vocab_size,
+            output_dim=100,
+            mask_zero=True
+        ),
+
+        SpatialDropout1D(0.2),
+
+        Bidirectional(
+            LSTM(64, return_sequences=False)
+        ),
+
+        Dense(32, activation='relu'),
+
+        Dropout(dense_dropout),
+
+        Dense(1, activation='sigmoid')
+    ])
+
+    model.compile(
+        optimizer=Adam(learning_rate=learning_rate),
+        loss='binary_crossentropy',
+        metrics=['accuracy']
+    )
+
+    return model
+```
+
+**Proses training model:**
+
+```python
+early_stopping = EarlyStopping(
+    monitor='val_loss',
+    patience=3,
+    restore_best_weights=True,
+    verbose=1
 )
 
-history = model_dl.fit(
-    X_train, y_train,
-    validation_split=0.2,
-    epochs=50,
+reduce_lr = ReduceLROnPlateau(
+    monitor='val_loss',
+    factor=0.5,
+    patience=2,
+    min_lr=0.00001,
+    verbose=1
+)
+
+model = build_bilstm(
+    learning_rate=0.0005,
+    dense_dropout=0.3
+)
+
+history = model.fit(
+    X_train_pad,
+    y_train,
+    validation_data=(X_val_pad, y_val),
+    epochs=10,
     batch_size=32,
-    callbacks=[early_stopping]
+    callbacks=[
+        early_stopping,
+        reduce_lr
+    ],
+    verbose=1
 )
 ```
 
-#### 6.3.6 Training Process & Diagnosis Optimasi  **[O]**
+#### 6.3.6 Training Process & Diagnosis Optimasi **[O]**
 
-**Training Time:**  
-[Sebutkan waktu training total, misal: 15 menit]
+**Training Time:**
 
-**Computational Resource:**  
-[CPU / GPU, platform: Local / Google Colab / Kaggle]
+Waktu training untuk konfigurasi terbaik (Exp-2) adalah sekitar **91,37 detik** atau 1 menit 31 detik.
+
+**Computational Resource:**
+
+- Platform: Google Colab
+- Perangkat komputasi: CPU
+- Framework: TensorFlow 2.21.0
+- Optimizer: Adam
 
 **Training History Visualization:**
 
-[Insert plot loss dan accuracy/metric per epoch]
+Notebook menghasilkan dua visualisasi untuk memantau proses training model terbaik:
 
-**Contoh visualisasi yang WAJIB:**
-1. **Training & Validation Loss** per epoch
-2. **Training & Validation Accuracy/Metric** per epoch
+1. **Training & Validation Loss:** Menampilkan perubahan nilai loss training dan validation pada setiap epoch.
+2. **Training & Validation Accuracy:** Menampilkan perubahan nilai accuracy training dan validation pada setiap epoch.
+
+**1. Training & Validation Loss**
+
+![Training dan Validation Loss - BiLSTM](docs/images/training_validation_loss.png)
+
+**2. Training & Validation Accuracy**
+
+![Training dan Validation Accuracy - BiLSTM](docs/images/training_validation_accuracy.png)
 
 **Analisis Training:**
-- Apakah model mengalami overfitting? [Ya/Tidak, jelaskan]
-- Apakah model sudah converge? [Ya/Tidak, jelaskan]
-- Apakah perlu lebih banyak epoch? [Ya/Tidak, jelaskan]
-- Apakah learning rate sesuai (loss stabil/osilasi/lambat)? [Jelaskan]
+
+Berdasarkan hasil training Exp-2, diperoleh perkembangan sebagai berikut:
+
+| Epoch | Training Loss | Validation Loss | Training Accuracy | Validation Accuracy |
+|---|---:|---:|---:|---:|
+| 1 | 0.2661 | 0.1479 | 0.8879 | 0.9474 |
+| 2 | 0.1026 | 0.1451 | 0.9648 | 0.9506 |
+| 3 | 0.0606 | 0.1943 | 0.9802 | 0.9422 |
+| 4 | 0.0372 | 0.2520 | 0.9892 | 0.9352 |
+| 5 | 0.0186 | 0.3325 | 0.9946 | 0.9337 |
+
+**1. Apakah model mengalami overfitting?**
+
+Ya, terdapat indikasi overfitting. Hal ini terlihat dari training loss yang terus menurun hingga 0.0186, sedangkan validation loss meningkat hingga 0.3325 pada epoch ke-5.
+
+Terdapat selisih antara training loss dan validation loss sebesar 0.3139. Selain itu, training accuracy meningkat hingga 0.9946, tetapi validation accuracy justru menurun menjadi 0.9337.
+
+Kondisi tersebut menunjukkan bahwa model semakin baik mempelajari data training, tetapi kemampuan generalisasinya terhadap data validation mulai menurun.
+
+**2. Apakah model sudah converge?**
+
+Model menunjukkan penurunan training loss dan peningkatan training accuracy secara konsisten. Namun, berdasarkan validation loss, model belum menunjukkan konvergensi yang baik terhadap data validation karena nilai terbaik hanya tercapai pada epoch ke-2, kemudian mengalami peningkatan.
+
+**3. Apakah perlu lebih banyak epoch?**
+
+Tidak disarankan menambah epoch secara langsung karena model sudah menunjukkan indikasi overfitting setelah epoch ke-2. Penambahan epoch tanpa perubahan konfigurasi berpotensi memperburuk kemampuan generalisasi model.
+
+Perbaikan selanjutnya dapat difokuskan pada pengaturan regularisasi dan peningkatan variasi data training.
+
+**4. Apakah learning rate sesuai?**
+
+Berdasarkan hasil eksperimen, learning rate 0.0005 pada Exp-2 memberikan hasil lebih baik dibandingkan learning rate 0.001 pada Exp-1.
+
+Penggunaan ReduceLROnPlateau juga membantu mengurangi learning rate dari 0.0005 menjadi 0.00025 ketika validation loss tidak mengalami perbaikan. Meskipun demikian, validation loss tetap meningkat setelah epoch ke-2, sehingga pengaturan learning rate saja belum sepenuhnya mengatasi overfitting.
+
+**Catatan proses training:**
+
+Walaupun Exp-2 menjalankan training hingga 5 epoch, callback EarlyStopping menggunakan `restore_best_weights=True`, sehingga bobot model dikembalikan ke kondisi terbaik, yaitu pada epoch ke-2. Oleh karena itu, model terbaik yang digunakan bukan bobot dari epoch terakhir.
+
+**Hasil evaluasi pada data validation:**
+
+Berdasarkan classification report model BiLSTM terbaik:
+
+| Kelas | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| Non-Hoaks | 0.9718 | 0.9538 | 0.9627 |
+| Hoaks | 0.9099 | 0.9439 | 0.9266 |
+
+Validation accuracy yang diperoleh adalah **0.9506 atau 95,06%**.
+
+Hasil ini menunjukkan bahwa model memiliki kemampuan yang cukup baik dalam mengklasifikasikan kedua kelas pada data validation. Namun, hasil tersebut belum merupakan evaluasi akhir pada data testing.
 
 #### 6.3.7 Model Summary
-```
-[Paste model.summary() output atau rangkuman arsitektur]
+
+Berikut rangkuman arsitektur model BiLSTM terbaik berdasarkan hasil `best_model.summary()`.
+
+```text
+Model: "sequential_8"
+
+Layer (type)                  Output Shape       Param #
+========================================================
+Embedding                     (None, 13, 100)    1,249,100
+SpatialDropout1D              (None, 13, 100)            0
+Bidirectional (LSTM)          (None, 128)           84,480
+Dense                         (None, 32)             4,128
+Dropout                       (None, 32)                 0
+Dense                         (None, 1)                 33
+========================================================
+
+Total layer parameters: 1,337,741
+Trainable parameters:    1,337,741
+Non-trainable parameters:        0
 ```
 
+**Keterangan:**
+
+- Embedding memiliki 1.249.100 parameter untuk merepresentasikan kata dalam bentuk vektor.
+- Bidirectional LSTM memiliki 84.480 parameter untuk mempelajari hubungan antar kata dari dua arah.
+- Dense layer memiliki 4.128 parameter untuk memproses hasil ekstraksi fitur.
+- Output layer memiliki 33 parameter untuk menghasilkan prediksi klasifikasi biner.
+
+**Catatan:** Pada output `best_model.summary()` di notebook, TensorFlow juga menampilkan 2.675.484 optimizer parameters sehingga total yang tercetak menjadi 4.013.225. Jumlah parameter layer model tetap 1.337.741, dengan 1.337.741 trainable parameters dan 0 non-trainable parameters.
 ---
 
 ## 7. EVALUATION  **[P]**
