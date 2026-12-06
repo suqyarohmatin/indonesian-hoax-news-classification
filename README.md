@@ -1413,9 +1413,9 @@ Seluruh hasil evaluasi pada bagian ini merupakan hasil pengujian menggunakan val
 
 #### 6.2.1 Deskripsi Model  **[M]**
 
-**Nama Model:** Support Vector Machine (SVM) dengan kernel Radial Basis Function (RBF).  
+**Nama Model:** Support Vector Machine (SVM).  
 **Teori Singkat:**  
-SVM merupakan algortima supervised learning yang digunakan untuk mengelompokkan data ke dalam kelas tertentu. SVM bekerja degan cara mencari batas pemisah terbaik antara kelas berdasarkan jarak antar data.
+SVM merupakan algoritma supervised learning yang digunakan untuk mengklasifikasikan data ke dalam kelas tertentu. SVM bekerja degan cara mencari batas pemisah terbaik antara kelas berdasarkan jarak antar data.
 
 Pada Penelitian ini, SVM digunakan untuk klasifikasi judul berita menjadi dua kelas, yaitu Non-Hoaks(0) dan Hoaks(1). Sebelum diproses SVM, judul berita diubah menjadi angka menggunakan TF-IDF.
 
@@ -1430,13 +1430,13 @@ SVM dipilih karena cocok untuk klasifikasi teks dengan jumlah fitur yang banyak 
 **Kelemahan:**
 - Proses pelatihan bisa membutuhkan waktu yang lama.
 - Performa dipegaruhi pemilihan parameter.
-- Kernel RBF lebih sulit dijelaskan dibandingkan kernel linear.
+- Hasil model akan sulit diinterpretasikan.
   
 #### 6.2.2 Hypothesis Space & Inductive Bias  **[M]**
 
-- **Model family / arsitektur:** SVM dengan kernel RBF menggunakan fitur TF-IDF.
-- **Hypothesis space:** Model dapat membentuk batas pemisah non-linear untuk membedakan kelas Non-Hoaks dan Hoaks.
-- **Inductive bias / asumsi:** SVM mencari batas pemisah terbaik antar kelas, sedangkan kernel RBF memungkinkan model mempelajari pola yang lebih kompleks.
+- **Model family / arsitektur:** SVM menggunakan fitur TF-IDF.
+- **Hypothesis space:** Model dapat membentuk batas pemisah untuk membedakan kelas Non-Hoaks dan Hoaks.
+- **Inductive bias / asumsi:** SVM mencari batas pemisah terbaik dengan memaksimalkan jarak antar kelas.
 - **Perbandingan dengan baseline:** Multinomial Naive Bayes menggunakan pendekatan probabilitas, sedangkan SVM menggunakan batas pemisah antar kelas.
 
 #### 6.2.3 Implementasi (Ringkas)  **[M]**
@@ -1468,6 +1468,7 @@ Hasil Tuning:
 - Jumlah kombinasi: 30
 - Skema validasi: 5-Fold Cross Validation
 - Best Parameters: C=10, kernel='rbf', ngram_range=(1,1)
+- Best Cross-Validation F1-Score : 94,34%
 
 **Perbandingan Sebelum dan Sesudah Tuning:**
 
@@ -1492,7 +1493,7 @@ Kontrol overfitting dilakukan dengan mengatur parameter regularisasi `C`. Penguj
 | 1 | 99,46% | 94,48% | 99,46% | 91,96% |
 | 10 | 99,99% | 95,06% | 99,99% | 92,76% |
 
-C=10 menghasilkan F1-score validation tertinggi sebesar 92,76%. Namun, terdapat perbedaan antara performa training dan validation yang menunjukkan bahwa model masih memiliki indikasi overfitting.
+Berdasarkan hasil pengujian, nilai C=10 menghasilkan F1-score validation tertinggi sebesar 92,76%. Namun, performa pada data training mencapai 99,99%, sehingga terdapat kesenjangan yang cukup besar dengan performa validation. Hal ini menunjukkan bahwa model memiliki indikasi overfitting.
 
 #### 6.2.6 Hasil Model  **[O → P]**
 
