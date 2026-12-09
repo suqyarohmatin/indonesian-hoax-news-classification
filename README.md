@@ -1038,41 +1038,32 @@ Tahap modeling dilakukan untuk membangun model klasifikasi berita hoaks berbahas
 
 Model baseline digunakan sebagai pembanding sebelum menerapkan model lanjutan, yaitu Linear Support Vector Machine (SVM). Kedua model menggunakan dataset, pembagian data, dan representasi fitur yang sama agar hasil evaluasi dapat dibandingkan secara lebih adil.
 
+
 ### 6.1 Model 1 — Baseline Model
 
-#### 6.1.1 Deskripsi Model [M]
+#### 6.1.1 Deskripsi Model **[M]**
 
 **Nama Model:** Multinomial Naive Bayes (MNB)
 
 **Teori Singkat:**
 
-Multinomial Naive Bayes merupakan algoritma klasifikasi probabilistik yang menggunakan Teorema Bayes untuk menentukan kelas suatu data berdasarkan probabilitas kemunculan fitur terhadap masing-masing kelas.
+Multinomial Naive Bayes merupakan algoritma klasifikasi probabilistik yang menggunakan Teorema Bayes untuk menentukan kelas suatu data berdasarkan probabilitas kemunculan fitur terhadap masing-masing kelas. Pada klasifikasi teks, fitur direpresentasikan melalui kata atau kombinasi kata yang terdapat dalam dokumen.
 
-Model ini menghitung probabilitas suatu dokumen termasuk ke dalam kategori tertentu berdasarkan fitur kata yang terdapat di dalam dokumen tersebut.
+Pada proyek ini, Multinomial Naive Bayes digunakan untuk mengklasifikasikan judul berita berbahasa Indonesia ke dalam dua kategori, yaitu berita valid (0) dan berita hoaks (1). Fitur teks direpresentasikan menggunakan metode TF-IDF dengan maksimum 20.000 fitur dan kombinasi unigram serta bigram.
 
-Pada proyek ini, Multinomial Naive Bayes digunakan untuk mengklasifikasikan judul berita ke dalam dua kategori, yaitu berita valid (0) dan berita hoaks (1). Fitur teks direpresentasikan menggunakan metode TF-IDF dengan 20.000 fitur dan kombinasi unigram serta bigram.
-
-Multinomial Naive Bayes menggunakan asumsi bahwa setiap fitur bersifat independen secara kondisional terhadap fitur lainnya apabila kelas telah diketahui. Untuk menghindari probabilitas bernilai nol pada fitur tertentu, digunakan teknik additive smoothing melalui parameter `alpha`.
+Multinomial Naive Bayes menggunakan asumsi bahwa setiap fitur bersifat independen secara kondisional terhadap fitur lainnya apabila kelas telah diketahui. Untuk menghindari probabilitas nol pada fitur tertentu, digunakan teknik *additive smoothing* melalui parameter `alpha`.
 
 **Alasan Pemilihan:**
 
-Multinomial Naive Bayes dipilih sebagai baseline karena memiliki proses training yang relatif cepat, sederhana, dan sesuai untuk permasalahan klasifikasi teks.
+- Dataset yang digunakan merupakan data teks berupa judul berita berbahasa Indonesia, sehingga Multinomial Naive Bayes sesuai digunakan sebagai pendekatan awal untuk klasifikasi teks berbasis fitur kata.
+- Model memiliki struktur sederhana dan proses training yang relatif cepat. Pada eksekusi notebook terbaru, waktu training tercatat sekitar 0,0077 detik.
+- Model dapat menggunakan representasi TF-IDF untuk membedakan karakteristik kata pada berita valid dan berita hoaks.
+- Hasilnya digunakan sebagai acuan (*benchmark*) untuk menilai apakah model yang lebih kompleks, seperti Linear Support Vector Machine (SVM), memberikan peningkatan performa yang berarti.
 
-Model ini digunakan sebagai pembanding awal untuk mengetahui kemampuan dasar pendekatan probabilistik dalam membedakan berita valid dan berita hoaks sebelum dibandingkan dengan algoritma yang lebih kompleks, seperti Linear Support Vector Machine (SVM).
+#### 6.1.2 Hypothesis Space & Inductive Bias **[M]**
 
-Selain itu, model ini dapat menggunakan representasi TF-IDF sehingga dapat dimanfaatkan untuk mengklasifikasikan judul berita berdasarkan fitur kata yang terdapat di dalamnya.
-
-#### 6.1.2 Hypothesis Space & Inductive Bias [M]
-
-**Model Family / Arsitektur:**
-
-Multinomial Naive Bayes termasuk dalam keluarga *Probabilistic Generative Model*, yaitu model yang memperkirakan probabilitas suatu kelas berdasarkan distribusi fitur yang terdapat pada data.
-
-**Hypothesis Space:**
-
-Hypothesis space merupakan kumpulan kemungkinan model atau fungsi yang digunakan untuk memetakan input menjadi output klasifikasi.
-
-Pada Multinomial Naive Bayes, hypothesis space berupa kumpulan distribusi probabilitas yang digunakan untuk memperkirakan hubungan antara fitur kata dan kategori berita. Model menentukan kelas berdasarkan probabilitas posterior tertinggi.
+- **Model family / arsitektur:** Multinomial Naive Bayes termasuk dalam keluarga *Probabilistic Generative Model*, yaitu model yang memperkirakan distribusi probabilitas fitur berdasarkan kelas data.
+- **Hypothesis space:** Himpunan distribusi probabilitas yang menggambarkan hubungan antara fitur kata dan kategori berita. Model menentukan kelas berdasarkan probabilitas posterior tertinggi dari setiap kategori.
 
 Secara matematis, prediksi dapat dituliskan sebagai:
 
@@ -1087,38 +1078,31 @@ Keterangan:
 
 - \(\hat{c}\): kelas hasil prediksi.
 - \(c\): kategori berita, yaitu valid atau hoaks.
-- \(P(c)\): probabilitas awal suatu kelas.
+- \(P(c)\): probabilitas prior suatu kelas.
 - \(P(w_j|c)\): probabilitas fitur kata ke-j terhadap kelas tertentu.
 - \(x_j\): bobot fitur kata berdasarkan TF-IDF.
 - \(V\): jumlah seluruh fitur kata.
 
-**Inductive Bias / Asumsi:**
+- **Inductive bias / asumsi:**
+  1. *Conditional Independence*: setiap fitur kata dianggap independen secara kondisional apabila kelas berita telah diketahui.
+  2. *Bag-of-Words Representation*: model memanfaatkan representasi kata sebagai fitur dan tidak secara langsung memahami urutan kata atau konteks kalimat secara utuh.
+  3. *Probabilistic Classification*: keputusan klasifikasi didasarkan pada perbandingan probabilitas posterior setiap kelas.
+  4. *Additive Smoothing*: parameter `alpha` membantu menghindari probabilitas nol pada fitur yang tidak muncul dalam kelas tertentu.
 
-1. **Conditional Independence:** setiap fitur kata dianggap independen secara kondisional terhadap fitur lainnya apabila kelas berita telah diketahui.
-2. **Bag-of-Words Representation:** model menggunakan fitur kata sebagai dasar klasifikasi dan tidak secara langsung memahami urutan kata seperti model berbasis sequence.
-3. **Probabilistic Classification:** keputusan klasifikasi didasarkan pada perbandingan probabilitas posterior setiap kelas.
-4. **Additive Smoothing:** penggunaan parameter `alpha` membantu menghindari probabilitas nol pada fitur yang tidak muncul dalam kelas tertentu.
+- **Implikasi terhadap dataset:** Asumsi Multinomial Naive Bayes sesuai digunakan sebagai pendekatan awal pada dataset judul berita yang telah dikonversi menjadi representasi numerik TF-IDF. Penggunaan unigram dan bigram membantu model memanfaatkan kata tunggal maupun kombinasi dua kata. Namun, model belum mampu memahami konteks dan hubungan semantik antarkata secara menyeluruh sehingga hasil klasifikasi tetap perlu dibandingkan dengan algoritma lain.
 
-**Implikasi terhadap Dataset:**
+#### 6.1.3 Implementasi (Ringkas) **[M]**
 
-Asumsi Multinomial Naive Bayes sesuai digunakan sebagai pendekatan awal pada dataset berita berbahasa Indonesia karena judul berita telah diubah menjadi representasi numerik menggunakan TF-IDF.
+Implementasi Multinomial Naive Bayes dilakukan menggunakan library Scikit-learn. Dataset yang digunakan merupakan hasil preprocessing dari notebook Data Preparation sebelumnya.
 
-Meskipun hubungan antarkata dalam sebuah kalimat sebenarnya dapat saling bergantung, pendekatan Naive Bayes tetap dapat digunakan sebagai baseline yang sederhana dan efisien.
-
-Penggunaan unigram dan bigram pada TF-IDF juga membantu merepresentasikan kata tunggal maupun kombinasi dua kata sebagai fitur dalam proses klasifikasi.
-
-#### 6.1.3 Implementasi (Ringkas) [M]
-
-Implementasi Multinomial Naive Bayes dilakukan menggunakan library Scikit-learn. Dataset yang digunakan merupakan hasil preprocessing dari notebook sebelumnya.
-
-Fitur yang digunakan dalam proses klasifikasi adalah **judul berita (`Title`)**, bukan keseluruhan isi artikel.
+Fitur yang digunakan dalam proses klasifikasi adalah **judul berita (`Title`)**, sedangkan target klasifikasi menggunakan kolom `hoax`.
 
 Tahapan preprocessing yang dilakukan meliputi:
 
-1. Cleaning dan lowercasing judul berita.
-2. Penghapusan judul duplikat.
+1. Cleaning dan normalisasi teks judul.
+2. Penghapusan judul berita duplikat.
 3. Pembagian dataset menjadi training, validation, dan testing.
-4. Undersampling hanya pada data training.
+4. Undersampling hanya pada data training untuk menyeimbangkan kelas.
 5. Stopword removal menggunakan Sastrawi dengan mempertahankan kata negasi.
 6. Stemming menggunakan Sastrawi.
 7. Transformasi teks menggunakan TF-IDF.
@@ -1127,31 +1111,28 @@ Tahapan preprocessing yang dilakukan meliputi:
 
 - `max_features = 20000`
 - `ngram_range = (1, 2)`
-- `sublinear_tf = True`
+- TF-IDF di-fit menggunakan data training, kemudian diterapkan pada validation dan testing menggunakan vectorizer yang sama.
 
 **Pembagian Dataset:**
 
-Pembagian data awal dilakukan menggunakan rasio 70% training, 15% validation, dan 15% testing dengan stratified splitting.
+Berdasarkan hasil Data Preparation dan output notebook baseline terbaru:
 
 | Jenis Data | Jumlah Data |
 |---|---:|
-| Training sebelum undersampling | 21.897 |
-| Validation | 4.692 |
-| Testing | 4.693 |
-| **Total data awal** | **31.282** |
-
-Setelah pembagian data, dilakukan undersampling pada data training untuk menyamakan jumlah kelas valid dan hoaks.
-
-| Jenis Data | Jumlah Data Setelah Proses |
-|---|---:|
 | Training setelah undersampling | 14.478 |
-| Validation (tidak diubah) | 4.692 |
-| Testing (tidak diubah) | 4.693 |
+| Validation | 4.692 |
+| Testing | 4.692 |
+| **Total data yang digunakan** | **23.862** |
 
-Distribusi kelas training setelah undersampling terdiri dari:
+Distribusi kelas setelah proses undersampling dan pembagian data:
 
-- Valid (0): 7.239 data.
-- Hoaks (1): 7.239 data.
+| Jenis Data | Valid (0) | Hoaks (1) | Total |
+|---|---:|---:|---:|
+| Training | 7.239 | 7.239 | 14.478 |
+| Validation | 3.141 | 1.551 | 4.692 |
+| Testing | 3.140 | 1.552 | 4.692 |
+
+Data training diseimbangkan menggunakan undersampling, sedangkan data validation dan testing tidak diubah distribusi kelasnya.
 
 **Implementasi Model:**
 
@@ -1161,253 +1142,280 @@ Model Multinomial Naive Bayes dibangun menggunakan konfigurasi baseline berikut:
 from sklearn.naive_bayes import MultinomialNB
 
 # Membuat model baseline
-nb_model = MultinomialNB(
+baseline_mnb = MultinomialNB(
     alpha=1.0,
     fit_prior=True
 )
 
 # Training model
-nb_model.fit(
-    x_train_tfidf,
+baseline_mnb.fit(
+    X_train_tfidf,
     y_train
 )
 
 # Prediksi data validation
-y_val_pred_nb = nb_model.predict(
-    x_val_tfidf
+y_val_pred = baseline_mnb.predict(
+    X_val_tfidf
 )
 ```
 
 **Dimensi Matriks Fitur TF-IDF:**
 
-Matriks fitur TF-IDF menggunakan 20.000 fitur dengan rincian:
+Matriks TF-IDF menggunakan 20.000 fitur dengan rincian:
 
 - Training: 14.478 × 20.000
 - Validation: 4.692 × 20.000
-- Testing: 4.693 × 20.000
+- Testing: 4.692 × 20.000
 
-TF-IDF hanya di-fit pada data training, sedangkan data validation dan testing menggunakan transformasi dari vectorizer yang sama.
+TF-IDF hanya di-fit pada data training untuk proses baseline, sedangkan validation dan testing menggunakan transformasi dari vectorizer yang sama.
 
-#### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi [O]
+#### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi **[O]**
 
-**Objective / Loss yang Dioptimalkan:**
+**Objective / Estimasi Model:**
 
 Multinomial Naive Bayes melakukan estimasi probabilitas kelas dan probabilitas fitur berdasarkan data training. Prediksi ditentukan berdasarkan probabilitas posterior terbesar.
 
-Dalam proses estimasi probabilitas fitur, digunakan teknik additive smoothing untuk menghindari probabilitas nol. Teknik ini dikendalikan melalui parameter `alpha`.
+Pada proses estimasi probabilitas fitur digunakan teknik *additive smoothing* melalui parameter `alpha`. Parameter tersebut berfungsi mengatur tingkat smoothing untuk menghindari probabilitas nol pada fitur tertentu.
 
-Berbeda dengan model yang menggunakan gradient descent, Multinomial Naive Bayes tidak melakukan optimasi iteratif menggunakan optimizer seperti Adam atau SGD. Parameter probabilitas model dihitung berdasarkan distribusi fitur dan kelas pada data training.
+Berbeda dengan model yang menggunakan *gradient descent*, Multinomial Naive Bayes tidak melakukan optimasi iteratif menggunakan optimizer seperti Adam atau SGD. Probabilitas model dihitung berdasarkan distribusi fitur dan kelas pada data training.
 
-**Parameter yang Digunakan:**
+**Parameter yang Digunakan pada Baseline:**
 
 ```python
-nb_model = MultinomialNB(
+baseline_mnb = MultinomialNB(
     alpha=1.0,
     fit_prior=True
 )
 ```
 
-| Parameter | Nilai | Keterangan |
+| Hyperparameter | Nilai Baseline | Keterangan |
 |---|---|---|
-| `alpha` | 1.0 | Menggunakan additive/Laplace smoothing. |
-| `fit_prior` | True | Probabilitas prior kelas dihitung dari data training. |
+| `alpha` | 1.0 | Menggunakan additive smoothing. |
+| `fit_prior` | True | Probabilitas prior dihitung berdasarkan distribusi kelas training. |
 | `class_prior` | None | Prior kelas tidak ditentukan secara manual. |
 
-**Proses Training:**
+**Regularisasi dan Pengendalian Model:**
 
-Model dilatih menggunakan data training yang telah melalui proses undersampling dan transformasi TF-IDF.
+Pada Multinomial Naive Bayes, pengaturan `alpha` berperan dalam smoothing probabilitas fitur. Nilai `alpha` yang terlalu kecil dapat menghasilkan estimasi probabilitas yang lebih sensitif terhadap data training, sedangkan nilai yang terlalu besar dapat membuat distribusi probabilitas menjadi lebih halus.
 
-Berdasarkan hasil eksekusi notebook terbaru, proses training menghasilkan:
+Pada baseline digunakan `alpha=1.0` sebagai parameter awal. Selanjutnya, nilai `alpha` dan `fit_prior` diuji melalui proses hyperparameter tuning menggunakan Grid Search dan 5-Fold Stratified Cross Validation.
 
-- Jumlah fitur: 20.000.
-- Jumlah kelas: 2, yaitu 0 dan 1.
-- Alpha: 1.0.
-- Fit prior: True.
-- Training time: **0,0177 detik**.
+#### 6.1.5 Hasil Awal **[O → P]**
 
-Pada tahap ini, model menggunakan konfigurasi baseline dengan `alpha=1.0` tanpa pencarian hyperparameter secara sistematis. Konfigurasi tersebut digunakan sebagai hasil awal untuk perbandingan dengan model lanjutan.
+**a. Hasil baseline sebelum tuning (validation set, 4.692 sampel)**
 
-Waktu training merupakan hasil pengukuran pada satu kali eksekusi notebook dan dapat berbeda bergantung pada lingkungan komputasi.
+Hasil evaluasi awal Multinomial Naive Bayes diperoleh menggunakan data training dan validation. Data testing belum digunakan pada tahap ini agar tetap tersedia untuk evaluasi akhir.
 
-#### 6.1.5 Hasil Evaluasi Awal [O → P]
+| Metrik | Train | Validation |
+|---|---:|---:|
+| Accuracy | 0.9631 | 0.9427 |
+| Precision (Macro) | 0.9633 | 0.9330 |
+| Recall (Macro) | 0.9631 | 0.9384 |
+| F1 (Macro) | 0.9631 | 0.9356 |
+| F1 (Weighted) | 0.9631 | 0.9428 |
+| Log Loss | 0.1479 | 0.1763 |
 
-Evaluasi awal Multinomial Naive Bayes dilakukan menggunakan validation set yang berjumlah 4.692 data. Evaluasi ini bertujuan mengetahui kemampuan awal model dalam membedakan berita valid dan berita hoaks sebelum dilakukan evaluasi akhir menggunakan test set.
+F1 per kelas pada validation:
 
-**Hasil Accuracy:**
+- Valid: 0.9569
+- Hoaks: 0.9144
 
-- Accuracy: 0,9403.
-- Accuracy dalam persentase: **94,03%**.
-- Training Time: **0,0177 detik**.
-
-**Classification Report:**
+**b. Classification Report:**
 
 | Kelas | Precision | Recall | F1-Score | Support |
 |---|---:|---:|---:|---:|
-| Non-Hoaks | 0,9601 | 0,9503 | 0,9552 | 3.141 |
-| Hoaks | 0,9015 | 0,9201 | 0,9107 | 1.551 |
-| **Macro Average** | **0,9308** | **0,9352** | **0,9329** | **4.692** |
-| **Weighted Average** | **0,9407** | **0,9403** | **0,9405** | **4.692** |
+| Valid | 0.9629 | 0.9510 | 0.9569 | 3.141 |
+| Hoaks | 0.9031 | 0.9259 | 0.9144 | 1.551 |
+| **Macro Average** | **0.9330** | **0.9384** | **0.9356** | **4.692** |
+| **Weighted Average** | **0.9432** | **0.9427** | **0.9428** | **4.692** |
 
-**Confusion Matrix:**
+**c. Confusion Matrix:**
 
 Hasil confusion matrix pada validation set menunjukkan:
 
-| Keterangan | Prediksi Non-Hoaks | Prediksi Hoaks |
+| Keterangan | Prediksi Valid | Prediksi Hoaks |
 |---|---:|---:|
-| Aktual Non-Hoaks | 2.985 | 156 |
-| Aktual Hoaks | 124 | 1.427 |
+| Aktual Valid | 2.987 | 154 |
+| Aktual Hoaks | 115 | 1.436 |
 
-Berdasarkan confusion matrix tersebut, model berhasil mengklasifikasikan 2.985 berita valid dan 1.427 berita hoaks dengan benar.
+Model berhasil mengklasifikasikan 2.987 berita valid dan 1.436 berita hoaks dengan benar.
 
-Sementara itu, terdapat 156 berita valid yang salah diklasifikasikan sebagai hoaks (*False Positive*) dan 124 berita hoaks yang salah diklasifikasikan sebagai berita valid (*False Negative*).
+Sementara itu, terdapat 154 berita valid yang salah diklasifikasikan sebagai hoaks (*False Positive*) dan 115 berita hoaks yang salah diklasifikasikan sebagai berita valid (*False Negative*).
 
-**Analisis Hasil Awal:**
+Total kesalahan prediksi adalah 269 dari 4.692 data validation.
 
-Berdasarkan hasil evaluasi pada validation set, model Multinomial Naive Bayes memperoleh accuracy sebesar **94,03%**.
+**d. Analisis Generalisasi Model:**
 
-Pada kelas hoaks, model menghasilkan precision sebesar **90,15%**, yang menunjukkan ketepatan prediksi ketika model mengklasifikasikan suatu berita sebagai hoaks. Sementara itu, nilai recall sebesar **92,01%** menunjukkan kemampuan model dalam mengenali berita yang sebenarnya termasuk kategori hoaks.
+Berdasarkan hasil evaluasi, F1 Macro training sebesar 0.9631 dan F1 Macro validation sebesar 0.9356.
 
-Nilai F1-score kelas hoaks sebesar **91,07%** menunjukkan keseimbangan antara precision dan recall dalam mengklasifikasikan berita hoaks.
+Selisih keduanya adalah:
 
-Berdasarkan confusion matrix, terdapat 1.427 berita hoaks yang berhasil diklasifikasikan dengan benar, sedangkan 124 berita hoaks salah diklasifikasikan sebagai berita valid. Selain itu, terdapat 156 berita valid yang salah diprediksi sebagai hoaks.
+- F1 Macro Train: 0.9631
+- F1 Macro Validation: 0.9356
+- Generalization Gap: 0.0275
 
-Hasil tersebut menunjukkan bahwa Multinomial Naive Bayes mampu memberikan performa awal yang baik sebagai model baseline. Namun, model masih menghasilkan kesalahan klasifikasi pada kedua kategori berita sehingga diperlukan pembandingan dengan model lainnya.
+Selisih tersebut masih berada di bawah ambang pemeriksaan awal 0.05 yang digunakan pada notebook. Artinya, belum terlihat kesenjangan performa yang besar antara data training dan validation. Namun, nilai tersebut tetap merupakan indikasi awal dan bukan bukti bahwa model sepenuhnya bebas dari overfitting.
 
-**Perbandingan dengan Linear Support Vector Machine (SVM):**
+**e. Interpretasi Model dan Analisis Shortcut Learning:**
 
-Berdasarkan hasil eksperimen terbaru pada validation set, perbandingan performa kedua model adalah sebagai berikut:
+Analisis interpretasi dilakukan dengan melihat kata atau frasa yang relatif berkaitan dengan setiap kelas berdasarkan selisih log-probabilitas.
 
-| Metrik | Multinomial Naive Bayes | Linear SVM |
-|---|---:|---:|
-| Accuracy | 94,03% | 95,38% |
-| Precision Hoaks | 90,15% | 91,48% |
-| Recall Hoaks | 92,01% | 94,84% |
-| F1-Score Hoaks | 91,07% | 93,13% |
+Beberapa kata yang relatif berkaitan dengan kelas valid antara lain `politik`, `pemilu 2024`, `pkb`, `ppp`, dan `airlangga`.
 
-Berdasarkan tabel tersebut, Linear SVM memperoleh hasil lebih tinggi dibandingkan Multinomial Naive Bayes pada seluruh metrik yang ditampilkan.
+Sementara itu, beberapa kata yang relatif berkaitan dengan kelas hoaks antara lain `hoax`, `video`, `akun facebook`, `foto`, `virus`, dan `akun whatsapp`.
 
-Linear SVM menghasilkan accuracy sebesar 95,38%, sedangkan Multinomial Naive Bayes memperoleh 94,03%. Pada kelas hoaks, Linear SVM juga menghasilkan precision sebesar 91,48%, recall sebesar 94,84%, dan F1-score sebesar 93,13%.
+Hasil tersebut digunakan untuk memeriksa kemungkinan *shortcut learning*, yaitu kondisi ketika model terlalu mengandalkan petunjuk tertentu dalam data daripada mempelajari karakteristik yang lebih umum.
 
-Dengan demikian, Linear SVM menunjukkan performa klasifikasi yang lebih baik pada eksperimen validation set terbaru. Sementara itu, Multinomial Naive Bayes tetap berfungsi sebagai baseline model yang digunakan untuk memberikan gambaran awal kemampuan klasifikasi sebelum menerapkan algoritma lanjutan.
+**Audit Source Bias:**
 
-Hasil perbandingan ini masih merupakan evaluasi pada validation set. Evaluasi akhir terhadap data testing diperlukan untuk menilai kemampuan generalisasi model.
+Pemeriksaan source bias dilakukan dengan mengidentifikasi ketersediaan kolom sumber berita seperti `source`, `publisher`, `media`, dan `domain`.
 
-**Catatan Keterbatasan Dataset:**
+Namun, dataset yang digunakan pada notebook baseline hanya memiliki kolom `Title` dan `hoax`. Oleh karena itu, source bias berdasarkan penerbit atau media belum dapat diukur secara langsung melalui dataset yang tersedia.
 
-Dataset memiliki keterkaitan yang kuat antara sumber berita dan label. Data valid berasal dari CNN, Kompas, dan Tempo, sedangkan data hoaks berasal dari TurnBackHoax.
+**f. Analisis Kesalahan Prediksi:**
 
-Kondisi tersebut berpotensi menyebabkan model mempelajari karakteristik sumber berita, bukan hanya pola yang berkaitan dengan kebenaran suatu berita.
+Hasil analisis kesalahan pada validation menunjukkan:
 
-Oleh karena itu, hasil evaluasi perlu diinterpretasikan berdasarkan karakteristik dataset yang digunakan dan belum dapat dianggap sebagai bukti bahwa model mampu memverifikasi kebenaran berita secara independen dari berbagai sumber.
+| Jenis Kesalahan | Jumlah |
+|---|---:|
+| False Positive | 154 |
+| False Negative | 115 |
+| **Total Kesalahan** | **269** |
 
-#### 6.1.6 Hyperparameter Tuning Baseline Model [O]
+Notebook juga menampilkan contoh judul berita yang salah diklasifikasikan beserta probabilitas prediksi dan nilai confidence.
 
-Setelah memperoleh hasil evaluasi awal, dilakukan proses *hyperparameter tuning* pada model Multinomial Naive Bayes. Proses ini bertujuan untuk mencari kombinasi parameter yang memberikan performa klasifikasi terbaik, khususnya dalam mengenali berita hoaks.
+Hasil tersebut membantu mengidentifikasi contoh berita yang perlu ditinjau lebih lanjut. Namun, confidence yang tinggi tidak selalu menjamin bahwa prediksi model benar.
 
-Pada eksperimen awal, model menggunakan konfigurasi `alpha=1.0` dan `fit_prior=True`. Melalui proses tuning, dilakukan pengujian terhadap beberapa kombinasi nilai parameter untuk mengetahui apakah performa model dapat ditingkatkan.
+**Interpretasi Hasil Baseline:**
 
-**Parameter yang Diuji:**
+Berdasarkan hasil eksperimen awal, Multinomial Naive Bayes mampu memberikan performa klasifikasi yang cukup baik dengan F1 Macro validation sebesar 0.9356.
 
-Proses pencarian parameter menggunakan metode Grid Search dengan kombinasi berikut:
+Model mampu mengenali kedua kategori berita, meskipun masih terdapat sejumlah kesalahan klasifikasi. Selain itu, analisis interpretasi menunjukkan bahwa beberapa kata tertentu memiliki keterkaitan yang kuat dengan kelas masing-masing sehingga perlu ditinjau untuk memastikan model tidak terlalu bergantung pada petunjuk kata tertentu.
 
-| Parameter | Nilai yang Diuji | Keterangan |
-|---|---|---|
-| `alpha` | 0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0 | Mengatur tingkat additive smoothing pada Multinomial Naive Bayes. |
-| `fit_prior` | True, False | Menentukan apakah probabilitas prior kelas dihitung berdasarkan distribusi data training. |
+Dengan demikian, Multinomial Naive Bayes digunakan sebagai baseline awal untuk mengetahui kemampuan dasar pendekatan probabilistik sebelum dilakukan optimasi hyperparameter dan perbandingan dengan model lanjutan.
 
-Dengan kombinasi tersebut, terdapat 14 kombinasi parameter yang diuji.
+#### 6.1.6 Hyperparameter Tuning Baseline Model **[O]**
 
-**Metode Hyperparameter Tuning:**
+Setelah mendapatkan hasil baseline, dilakukan proses *hyperparameter tuning* untuk mencari konfigurasi parameter Multinomial Naive Bayes yang memberikan performa terbaik berdasarkan F1 Macro Cross Validation.
 
-Pencarian parameter terbaik dilakukan menggunakan `GridSearchCV` dengan strategi 5-Fold Stratified Cross Validation.
+**Metode Tuning:**
 
-Konfigurasi yang digunakan adalah:
+Pencarian parameter menggunakan Grid Search dengan `GridSearchCV` dan 5-Fold Stratified Cross Validation.
+
+F1 Macro dipilih sebagai metrik utama karena memperhitungkan keseimbangan precision dan recall pada kelas valid maupun hoaks.
 
 | Komponen | Konfigurasi |
 |---|---|
 | Metode pencarian | Grid Search |
 | Cross Validation | 5-Fold Stratified |
-| Scoring | F1-Score |
+| Scoring | F1 Macro |
 | Shuffle | True |
 | Random State | 42 |
-| Jumlah kombinasi parameter | 14 |
-| Total proses fitting | 70 kali |
+| Jumlah kombinasi | 20 |
+| Total proses fitting | 100 kali |
+| Waktu tuning | 87,83 detik |
 
-F1-Score digunakan sebagai metrik utama karena penelitian ini berfokus pada klasifikasi berita hoaks. Metrik tersebut mempertimbangkan keseimbangan antara precision dan recall sehingga model tidak hanya dinilai berdasarkan jumlah prediksi yang benar secara keseluruhan.
+**Hyperparameter yang Diuji:**
 
-Pada eksperimen tuning menggunakan Pipeline TF-IDF dan Multinomial Naive Bayes, proses TF-IDF dimasukkan ke dalam pipeline agar proses ekstraksi fitur dilakukan bersama model pada setiap fold cross validation.
+| Hyperparameter | Search Space |
+|---|---|
+| `alpha` | 0.01, 0.05, 0.1, 0.3, 0.5, 1.0, 1.5, 2.0, 5.0, 10.0 |
+| `fit_prior` | True, False |
+
+Proses pencarian dilakukan menggunakan Pipeline yang terdiri dari TF-IDF dan Multinomial Naive Bayes. TF-IDF dimasukkan ke dalam pipeline agar proses pembentukan fitur dilakukan kembali pada setiap fold training selama Cross Validation, sehingga mencegah kebocoran informasi dari fold validasi ke proses fitting vectorizer.
+
+**Parameter yang Digunakan:**
+
+| Parameter | Sebelum Tuning (Baseline) | Sesudah Tuning (Best) |
+|---|---|---|
+| `alpha` | 1.0 | **0.5** |
+| `fit_prior` | True | **True** |
+| `max_features` | 20.000 | 20.000 |
+| `ngram_range` | (1, 2) | (1, 2) |
+| `random_state` | 42 | 42 |
 
 **Hasil Grid Search:**
 
-Berdasarkan hasil pencarian parameter, diperoleh konfigurasi terbaik sebagai berikut:
+Berdasarkan hasil pencarian 20 kombinasi parameter, diperoleh lima kombinasi terbaik berikut:
 
-| Parameter | Konfigurasi Terbaik |
-|---|---|
-| `alpha` | 0.5 |
-| `fit_prior` | True |
-| Best Cross Validation F1-Score | 0.9278 |
-| Waktu tuning | 62.06 detik |
+| Peringkat | Alpha | Fit Prior | Mean Train F1 Macro | Mean CV F1 Macro | Std CV F1 Macro |
+|---:|---:|---|---:|---:|---:|
+| 1 | 0.50 | True | 0.9704 | **0.9330** | 0.0054 |
+| 2 | 0.50 | False | 0.9704 | 0.9328 | 0.0054 |
+| 3 | 1.00 | True | 0.9657 | 0.9324 | 0.0063 |
+| 4 | 1.00 | False | 0.9656 | 0.9322 | 0.0063 |
+| 5 | 1.50 | True | 0.9629 | 0.9319 | 0.0060 |
 
-Hasil tersebut menunjukkan bahwa kombinasi `alpha=0.5` dan `fit_prior=True` memberikan nilai F1-Score cross validation tertinggi pada eksperimen Pipeline TF-IDF dan Multinomial Naive Bayes.
+F1 Macro CV terbaik: **0.9330 ± 0.0054**.
 
-Sebagai catatan, eksperimen awal menggunakan matriks TF-IDF yang telah tersedia juga menghasilkan parameter terbaik yang sama, dengan Best CV F1-Score sebesar 0.9302 dan waktu tuning 4.19 detik. Hasil tersebut merupakan eksperimen terpisah dari pencarian parameter menggunakan Pipeline.
+Hasil tersebut menunjukkan bahwa konfigurasi `alpha=0.5` dan `fit_prior=True` menghasilkan nilai F1 Macro Cross Validation tertinggi dibandingkan kombinasi parameter lainnya.
 
-**Perbandingan Baseline dan Tuned Naive Bayes:**
+**Perbandingan Sebelum dan Sesudah Tuning (Validation Set):**
 
-Setelah memperoleh parameter terbaik, model hasil tuning dibandingkan dengan model baseline menggunakan validation set yang terdiri dari 4.692 data.
+| Metrik | Sebelum Tuning | Sesudah Tuning | Selisih |
+|---|---:|---:|---:|
+| Accuracy | 0.9427 | 0.9427 | 0.0000 |
+| Precision Macro | 0.9330 | 0.9327 | -0.0003 |
+| Recall Macro | 0.9384 | 0.9389 | +0.0005 |
+| F1 Macro | 0.9356 | 0.9357 | +0.0001 |
+| F1 Weighted | 0.9428 | 0.9429 | +0.0001 |
+| Log Loss | 0.1763 | 0.1587 | -0.0176 |
 
-Hasil perbandingan ditampilkan pada tabel berikut:
+**Perbandingan F1 Macro Train dan Validation:**
 
-| Metrik | Baseline Naive Bayes | Tuned Naive Bayes |
-|---|---:|---:|
-| Accuracy | 94.03% | 94.03% |
-| Precision Hoaks | 90.15% | 89.84% |
-| Recall Hoaks | 92.01% | 92.39% |
-| F1-Score Hoaks | 91.07% | 91.10% |
+| Metrik | Baseline MNB | Tuned MNB | Selisih |
+|---|---:|---:|---:|
+| F1 Macro Train | 0.9631 | 0.9678 | +0.0047 |
+| F1 Macro Validation | 0.9356 | 0.9357 | +0.0001 |
+| Generalization Gap | 0.0275 | 0.0321 | +0.0046 |
 
-Berdasarkan hasil tersebut, model hasil tuning memperoleh accuracy yang sama dengan model baseline, yaitu 94.03%.
+**Interpretasi:**
 
-Pada kelas hoaks, nilai precision mengalami penurunan dari 90.15% menjadi 89.84%. Namun, recall meningkat dari 92.01% menjadi 92.39%, sedangkan F1-Score meningkat dari 91.07% menjadi 91.10%.
+Berdasarkan hasil perbandingan, tuning tidak menghasilkan peningkatan performa klasifikasi yang besar.
 
-Peningkatan F1-Score tersebut menunjukkan bahwa tuning memberikan sedikit perbaikan dalam keseimbangan precision dan recall pada kelas hoaks. Meskipun demikian, peningkatan yang diperoleh relatif kecil sehingga tuning belum menghasilkan peningkatan performa yang signifikan secara keseluruhan.
+Accuracy validation tetap sebesar 0.9427. F1 Macro hanya meningkat dari 0.9356 menjadi 0.9357. Precision Macro mengalami sedikit penurunan, sedangkan Recall Macro mengalami sedikit peningkatan.
 
-**Classification Report Tuned Naive Bayes:**
+Di sisi lain, Log Loss validation mengalami penurunan dari 0.1763 menjadi 0.1587. Hal tersebut menunjukkan bahwa kualitas probabilitas prediksi berdasarkan Log Loss mengalami perbaikan pada tuned model.
 
-Hasil evaluasi model setelah tuning menghasilkan nilai sebagai berikut:
+Generalization Gap meningkat dari 0.0275 menjadi 0.0321. Dengan demikian, selisih performa training dan validation pada tuned model sedikit lebih besar dibandingkan baseline. Oleh karena itu, tuning belum dapat dikatakan mengurangi overfitting.
 
-| Kelas | Precision | Recall | F1-Score | Support |
-|---|---:|---:|---:|---:|
-| Non-Hoaks | 0.9619 | 0.9484 | 0.9551 | 3.141 |
-| Hoaks | 0.8984 | 0.9239 | 0.9110 | 1.551 |
-| Macro Average | 0.9302 | 0.9362 | 0.9331 | 4.692 |
-| Weighted Average | 0.9409 | 0.9403 | 0.9405 | 4.692 |
+Peningkatan F1 Macro yang hanya sebesar 0.0001 juga menunjukkan bahwa optimasi memberikan perubahan yang sangat kecil terhadap performa klasifikasi secara keseluruhan.
 
-Model Tuned Naive Bayes memperoleh accuracy sebesar **94.03%** pada validation set.
+**Diagnosis Kecocokan Model:**
 
-Pada kelas hoaks, model memperoleh precision sebesar 89.84%, recall sebesar 92.39%, dan F1-Score sebesar 91.10%. Hasil tersebut menunjukkan bahwa model mampu mengenali sebagian besar berita hoaks pada data validation, meskipun masih terdapat sejumlah kesalahan klasifikasi.
+Berdasarkan hasil eksperimen:
+
+- Model baseline memiliki F1 Macro training sebesar 0.9631 dan validation sebesar 0.9356.
+- Model tuned memiliki F1 Macro training sebesar 0.9678 dan validation sebesar 0.9357.
+- Kedua model menunjukkan selisih performa train dan validation yang relatif kecil pada ambang pemeriksaan awal 0.05.
+- Tuned model memiliki Log Loss validation yang lebih rendah, tetapi peningkatan F1 Macro sangat terbatas.
+
+Dengan demikian, model belum menunjukkan indikasi underfitting berdasarkan nilai evaluasi yang diperoleh. Namun, masih terdapat kesenjangan antara performa training dan validation yang perlu diperhatikan.
 
 **Penyimpanan Model dan Hasil Eksperimen:**
 
 Model hasil tuning disimpan menggunakan library Joblib dengan nama:
 
-`multinomial_naive_bayes_tuned.joblib`
+`tuned_multinomial_nb.joblib`
 
-Selain model, hasil perbandingan dan hasil Grid Search juga disimpan dalam format CSV, yaitu:
+Model tersebut berupa Pipeline yang mencakup TF-IDF dan Multinomial Naive Bayes sehingga proses transformasi teks dapat dilakukan kembali ketika model digunakan.
 
-- `nb_baseline_vs_tuning.csv`
-- `nb_grid_search_results.csv`
+Hasil eksperimen juga disimpan dalam format CSV:
 
-Penyimpanan tersebut dilakukan agar model hasil tuning dan hasil eksperimen dapat digunakan kembali tanpa harus mengulangi seluruh proses pencarian parameter.
+- `baseline_mnb_grid_search_results.csv`
+- `baseline_mnb_best_parameters.csv`
+- `baseline_vs_tuned_mnb.csv`
+- `tuned_mnb_confusion_matrix.csv`
 
-**Kesimpulan Hyperparameter Tuning:**
+Sementara itu, hasil baseline tetap disimpan secara terpisah, termasuk model `baseline_multinomial_nb.joblib`, hasil evaluasi, confusion matrix, audit source bias, audit shortcut learning, dan analisis kesalahan prediksi.
 
-Berdasarkan eksperimen yang telah dilakukan, parameter terbaik untuk Multinomial Naive Bayes adalah `alpha=0.5` dan `fit_prior=True`.
+**Kesimpulan:** Berdasarkan hasil eksperimen, parameter terbaik Multinomial Naive Bayes adalah `alpha=0.5` dan `fit_prior=True`, dengan F1 Macro Cross Validation sebesar 0.9330.
 
-Hasil tuning menunjukkan peningkatan F1-Score kelas hoaks dari 91.07% menjadi 91.10%, sementara accuracy tetap sebesar 94.03%. Hal ini menunjukkan bahwa proses tuning berhasil memberikan sedikit peningkatan pada performa model, khususnya dalam keseimbangan precision dan recall kelas hoaks.
+Hasil tuning menunjukkan bahwa F1 Macro validation meningkat sangat kecil dari 0.9356 menjadi 0.9357, sedangkan Accuracy tetap sebesar 0.9427. Log Loss mengalami perbaikan dari 0.1763 menjadi 0.1587, tetapi Generalization Gap sedikit meningkat.
 
-Namun, peningkatan tersebut masih relatif kecil. Oleh karena itu, Multinomial Naive Bayes tetap digunakan sebagai model baseline untuk dibandingkan dengan model lanjutan, yaitu Linear Support Vector Machine dan Bidirectional LSTM.
+Dengan demikian, hasil tuning belum memberikan peningkatan performa klasifikasi yang signifikan. Multinomial Naive Bayes tetap digunakan sebagai baseline probabilistik untuk menjadi pembanding terhadap model lanjutan, yaitu Linear Support Vector Machine (SVM) dan model Deep Learning.
 
-Seluruh hasil evaluasi pada bagian ini merupakan hasil pengujian menggunakan validation set, bukan test set. Evaluasi akhir tetap perlu dilakukan menggunakan test set untuk mengetahui kemampuan generalisasi model.
+Evaluasi akhir menggunakan test set tetap diperlukan untuk mengetahui kemampuan generalisasi model terhadap data yang belum pernah digunakan selama proses pemilihan parameter.
 
 ### 6.2 Model 2 — ML / Advanced Model
 
