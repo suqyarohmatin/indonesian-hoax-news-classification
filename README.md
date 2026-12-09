@@ -1527,11 +1527,14 @@ Model memperoleh accuracy sebesar 95,06% pada validation set dengan recall kelas
 
 ---
 
-6.3 Model 3 — Deep Learning Model (WAJIB)
-6.3.1 Deskripsi Model [M]
-Nama Model: Bidirectional Long Short-Term Memory (BiLSTM)
+# 6.3 Model 3 — Deep Learning Model (WAJIB)
 
-Jenis Deep Learning:
+## 6.3.1 Deskripsi Model [M]
+
+**Nama Model:** Bidirectional Long Short-Term Memory (BiLSTM)
+
+**Jenis Deep Learning:**
+
 - [ ] Multilayer Perceptron (MLP) – untuk tabular
 - [ ] Convolutional Neural Network (CNN) – untuk image
 - [x] Recurrent Neural Network (LSTM/GRU) – untuk sequential/text
@@ -1539,115 +1542,138 @@ Jenis Deep Learning:
 - [ ] Transformer-based – untuk NLP
 - [ ] Autoencoder – untuk unsupervised
 - [ ] Neural Collaborative Filtering – untuk recommender
-Alasan Pemilihan:
+
+**Alasan Pemilihan:**
 
 BiLSTM dipilih karena data yang digunakan berupa teks, yaitu judul berita berbahasa Indonesia. Urutan kata dalam judul memiliki informasi konteks yang dapat membantu membedakan berita Hoaks dan Non-Hoaks. LSTM mempelajari hubungan antar kata, sedangkan Bidirectional LSTM memproses urutan teks dari dua arah sehingga dapat memanfaatkan konteks sebelum dan sesudah suatu kata.
-6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias [M]
-Inductive bias arsitektur:
+
+## 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias [M]
+
+**Inductive bias arsitektur:**
 
 BiLSTM memiliki asumsi bahwa urutan kata dan hubungan antar kata membawa informasi penting untuk menentukan kelas teks. Pemrosesan dua arah memungkinkan model mempelajari konteks dari awal ke akhir dan dari akhir ke awal judul berita. Embedding digunakan untuk merepresentasikan token sebagai vektor numerik, sedangkan dropout digunakan untuk membantu mengurangi overfitting.
 
-Hypothesis space:
+**Hypothesis space:**
 
 Model mempelajari fungsi pemetaan dari sequence token dengan panjang 15 menuju probabilitas dua kelas, yaitu Non-Hoaks (0) dan Hoaks (1). Model final menggunakan embedding berdimensi 50, BiLSTM dengan 64 unit pada setiap arah, satu dense layer berisi 8 neuron, dan output sigmoid.
 
-Deskripsi Layer Model Final:
-No.	Layer	Output Shape	Parameter	Keterangan
-1	Input	(None, 15)	0	Sequence token judul berita
-2	Embedding	(None, 15, 50)	964.550	Vocabulary 19.291 dengan dimensi embedding 50
-3	SpatialDropout1D	(None, 15, 50)	0	Dropout 0,2
-4	Bidirectional LSTM	(None, 128)	58.880	64 unit untuk masing-masing arah
-5	Dense + ReLU	(None, 8)	1.032	8 neuron
-6	Dropout	(None, 8)	0	Dropout 0,5
-7	Dense + Sigmoid	(None, 1)	9	Prediksi probabilitas kelas Hoaks
+**Deskripsi Layer Model Final:**
 
+| No. | Layer              | Output Shape   | Parameter | Keterangan                                    |
+| --- | ------------------ | -------------- | --------- | --------------------------------------------- |
+| 1   | Input              | (None, 15)     | 0         | Sequence token judul berita                   |
+| 2   | Embedding          | (None, 15, 50) | 964.550   | Vocabulary 19.291 dengan dimensi embedding 50 |
+| 3   | SpatialDropout1D   | (None, 15, 50) | 0         | Dropout 0,2                                   |
+| 4   | Bidirectional LSTM | (None, 128)    | 58.880    | 64 unit untuk masing-masing arah              |
+| 5   | Dense + ReLU       | (None, 8)      | 1.032     | 8 neuron                                      |
+| 6   | Dropout            | (None, 8)      | 0         | Dropout 0,5                                   |
+| 7   | Dense + Sigmoid    | (None, 1)      | 9         | Prediksi probabilitas kelas Hoaks             |
 
-Total parameters: 1.024.471
-Trainable parameters: 1.024.471
-Non-trainable parameters: 0
+**Total parameters:** 1.024.471  
+**Trainable parameters:** 1.024.471  
+**Non-trainable parameters:** 0
 
 Catatan: Ringkasan model preview pada bagian awal notebook menggunakan konfigurasi berbeda (embedding 32 dimensi dan LSTM 16 unit per arah). Tabel di atas menjelaskan konfigurasi model final yang digunakan setelah eksperimen optimasi.
-6.3.3 Input & Preprocessing Khusus [M]
-Input:
+
+## 6.3.3 Input & Preprocessing Khusus [M]
+
+**Input:**
+
 - Data berupa judul berita berbahasa Indonesia.
-- Fitur/input: kolom Title.
-- Label target: kolom hoax.
+- Fitur/input: kolom `Title`.
+- Label target: kolom `hoax`.
 - Kelas 0: Non-Hoaks.
 - Kelas 1: Hoaks.
-- Panjang input model: 15 token per sampel, atau (None, 15) per batch.
-Preprocessing khusus untuk Deep Learning:
-1. Tokenization: menggunakan Tokenizer dari TensorFlow/Keras dengan MAX_WORDS = 20000 dan token khusus <OOV> untuk kata yang tidak dikenal.
-2. Fitting tokenizer: tokenizer hanya di-fit menggunakan data training agar informasi dari validation dan testing tidak bocor ke proses pembentukan vocabulary.
-3. Vocabulary: jumlah vocabulary yang tercatat adalah 19.291 token.
-4. Penentuan panjang sequence: panjang input ditetapkan 15 token berdasarkan persentil ke-95 panjang judul pada data training.
-5. Padding dan truncating: menggunakan padding='post' dan truncating='post' agar seluruh sequence memiliki panjang yang sama.
-6. Sequence kosong: diisi menggunakan indeks token <OOV>.
-Pembagian data:
-Bagian Data	Jumlah Sampel	Proporsi
-Training	14.478	0.6065
-Validation	4.692	0.1966
-Testing	4.692	0.1966
-Total	23.862	1.0000
+- Panjang input model: 15 token per sampel, atau `(None, 15)` per batch.
 
+**Preprocessing khusus untuk Deep Learning:**
 
-Shape hasil preprocessing:
-Data	Shape
-Training	(14478, 15)
-Validation	(4692, 15)
-Testing	(4692, 15)
+1. **Tokenization:** menggunakan `Tokenizer` dari TensorFlow/Keras dengan `MAX_WORDS = 20000` dan token khusus `<OOV>` untuk kata yang tidak dikenal.
+2. **Fitting tokenizer:** tokenizer hanya di-fit menggunakan data training agar informasi dari validation dan testing tidak bocor ke proses pembentukan vocabulary.
+3. **Vocabulary:** jumlah vocabulary yang tercatat adalah 19.291 token.
+4. **Penentuan panjang sequence:** panjang input ditetapkan 15 token berdasarkan persentil ke-95 panjang judul pada data training.
+5. **Padding dan truncating:** menggunakan `padding='post'` dan `truncating='post'` agar seluruh sequence memiliki panjang yang sama.
+6. **Sequence kosong:** diisi menggunakan indeks token `<OOV>`.
 
+**Pembagian data:**
+
+| Bagian Data | Jumlah Sampel | Proporsi |
+| ----------- | ------------- | -------- |
+| Training    | 14.478        | 0.6065   |
+| Validation  | 4.692         | 0.1966   |
+| Testing     | 4.692         | 0.1966   |
+| **Total**   | **23.862**    | **1.0000** |
+
+**Shape hasil preprocessing:**
+
+| Data       | Shape         |
+| ---------- | ------------- |
+| Training   | `(14478, 15)` |
+| Validation | `(4692, 15)`  |
+| Testing    | `(4692, 15)`  |
 
 Augmentasi data tidak dicantumkan sebagai tahapan pada notebook yang diringkas ini.
-6.3.4 Optimization: Konfigurasi Training [O]
-Training Configuration:
+
+## 6.3.4 Optimization: Konfigurasi Training [O]
+
+**Training Configuration:**
+
 - Optimizer: Adam
-- Loss function: binary_crossentropy
-- Metrics: accuracy
-- Learning rate konfigurasi terpilih: 0.0001
-- Batch size: 32
-- Maksimum epoch training final: 30
-- Embedding dimension: 50
-- Unit BiLSTM: 64 per arah
-- SpatialDropout1D: 0.2
-- Dense layer: 8 neuron dengan aktivasi ReLU
-- Dropout: 0.5
-- Output layer: 1 neuron dengan aktivasi Sigmoid
-Eksperimen Optimasi:
+- Loss function: `binary_crossentropy`
+- Metrics: `accuracy`
+- Learning rate konfigurasi terpilih: `0.0001`
+- Batch size: `32`
+- Maksimum epoch training final: `30`
+- Embedding dimension: `50`
+- Unit BiLSTM: `64` per arah
+- SpatialDropout1D: `0.2`
+- Dense layer: `8` neuron dengan aktivasi ReLU
+- Dropout: `0.5`
+- Output layer: `1` neuron dengan aktivasi Sigmoid
+
+**Eksperimen Optimasi:**
 
 Sembilan konfigurasi eksperimen dilakukan untuk membandingkan pengaruh learning rate, batch size, dropout, dan jumlah unit BiLSTM terhadap performa model. Nilai metrik pada tabel berikut merupakan hasil evaluasi validation.
-Eksperimen	Learning Rate	Batch Size	Dropout	Unit BiLSTM	Accuracy	Precision Hoaks	Recall Hoaks	F1-Score Hoaks	Waktu (detik)
-Exp-1	0.001	32	0.3	64	0.9514	0.9101	0.9465	0.9279	97.58
-Exp-2	0.001	32	0.5	64	0.9501	0.9235	0.9259	0.9247	92.21
-Exp-3	0.001	32	0.6	64	0.9508	0.9135	0.9400	0.9266	87.14
-Exp-4	0.0005	32	0.5	64	0.9474	0.9312	0.9078	0.9194	85.13
-Exp-5	0.0001	32	0.5	64	0.9589	0.9233	0.9549	0.9388	89.15
-Exp-6	0.001	16	0.5	64	0.9518	0.9133	0.9439	0.9283	157.92
-Exp-7	0.001	64	0.5	64	0.9544	0.9223	0.9413	0.9317	51.46
-Exp-8	0.001	32	0.5	32	0.9467	0.9277	0.9097	0.9186	75.76
-Exp-9	0.001	32	0.5	128	0.9474	0.9153	0.9265	0.9209	186.70
 
+| Eksperimen | Learning Rate | Batch Size | Dropout | Unit BiLSTM | Accuracy | Precision Hoaks | Recall Hoaks | F1-Score Hoaks | Waktu (detik) |
+| ---------- | ------------- | ---------- | ------- | ----------- | -------- | --------------- | ------------ | -------------- | ------------- |
+| Exp-1      | 0.001         | 32         | 0.3     | 64          | 0.9514   | 0.9101          | 0.9465       | 0.9279         | 97.58         |
+| Exp-2      | 0.001         | 32         | 0.5     | 64          | 0.9501   | 0.9235          | 0.9259       | 0.9247         | 92.21         |
+| Exp-3      | 0.001         | 32         | 0.6     | 64          | 0.9508   | 0.9135          | 0.9400       | 0.9266         | 87.14         |
+| Exp-4      | 0.0005        | 32         | 0.5     | 64          | 0.9474   | 0.9312          | 0.9078       | 0.9194         | 85.13         |
+| **Exp-5**  | **0.0001**    | **32**     | **0.5** | **64**      | **0.9589** | **0.9233**    | **0.9549**   | **0.9388**     | **89.15**     |
+| Exp-6      | 0.001         | 16         | 0.5     | 64          | 0.9518   | 0.9133          | 0.9439       | 0.9283         | 157.92        |
+| Exp-7      | 0.001         | 64         | 0.5     | 64          | 0.9544   | 0.9223          | 0.9413       | 0.9317         | 51.46         |
+| Exp-8      | 0.001         | 32         | 0.5     | 32          | 0.9467   | 0.9277          | 0.9097       | 0.9186         | 75.76         |
+| Exp-9      | 0.001         | 32         | 0.5     | 128         | 0.9474   | 0.9153          | 0.9265       | 0.9209         | 186.70        |
 
-Analisis Hasil Eksperimen:
-- Exp-5 menghasilkan F1-Score Hoaks validation tertinggi, yaitu 0.9388, dengan accuracy 0.9589.
-- Exp-7 memiliki waktu training paling singkat, yaitu 51.46 detik, tetapi F1-Score Hoaks-nya (0.9317) masih lebih rendah daripada Exp-5.
-- Exp-9 menggunakan 128 unit BiLSTM dan membutuhkan waktu paling lama, yaitu 186.70 detik, tanpa menghasilkan F1-Score yang lebih tinggi.
+**Analisis Hasil Eksperimen:**
+
+- Exp-5 menghasilkan F1-Score Hoaks validation tertinggi, yaitu `0.9388`, dengan accuracy `0.9589`.
+- Exp-7 memiliki waktu training paling singkat, yaitu `51.46` detik, tetapi F1-Score Hoaks-nya (`0.9317`) masih lebih rendah daripada Exp-5.
+- Exp-9 menggunakan 128 unit BiLSTM dan membutuhkan waktu paling lama, yaitu `186.70` detik, tanpa menghasilkan F1-Score yang lebih tinggi.
 - Berdasarkan F1-Score kelas Hoaks pada data validation, Exp-5 dipilih sebagai konfigurasi terbaik.
-Konfigurasi Model Terpilih:
-Parameter	Nilai
-Eksperimen	Exp-5
-Learning rate	0.0001
-Batch size	32
-Dropout	0.5
-Unit BiLSTM	64
-Embedding dimension	50
-F1-Score Hoaks validation	0.9388
-Accuracy validation	0.9589
 
+**Konfigurasi Model Terpilih:**
 
-6.3.5 Implementasi (Ringkas) [M + O]
-Framework: TensorFlow / Keras
+| Parameter                 | Nilai  |
+| ------------------------- | ------ |
+| Eksperimen                | Exp-5  |
+| Learning rate             | 0.0001 |
+| Batch size                | 32     |
+| Dropout                   | 0.5    |
+| Unit BiLSTM               | 64     |
+| Embedding dimension       | 50     |
+| F1-Score Hoaks validation | 0.9388 |
+| Accuracy validation       | 0.9589 |
+
+## 6.3.5 Implementasi (Ringkas) [M + O]
+
+**Framework:** TensorFlow / Keras
 
 Implementasi model menggunakan layer Input, Embedding, SpatialDropout1D, Bidirectional LSTM, Dense, Dropout, dan output Sigmoid. Alur implementasinya secara ringkas:
+
+```python
 model = Sequential([
     Input(shape=(15,)),
     Embedding(input_dim=19291, output_dim=50),
@@ -1663,110 +1689,130 @@ model.compile(
     loss='binary_crossentropy',
     metrics=['accuracy']
 )
+```
+
 Potongan kode di atas menggambarkan susunan layer dan konfigurasi model final. Nama variabel dan detail pemanggilan pada notebook dapat berbeda.
-6.3.6 Training Process & Diagnosis Optimasi [O]
-Training Time:
 
-Model final dilatih menggunakan konfigurasi Exp-5 dengan maksimum 30 epoch. Proses training berhenti pada epoch ke-7 karena callback EarlyStopping. Waktu training model final adalah 64.82 detik.
+## 6.3.6 Training Process & Diagnosis Optimasi [O]
 
-Callbacks:
-1. EarlyStopping
-   - monitor='val_loss'
-   - patience=3
-   - mode='min'
-   - restore_best_weights=True
+**Training Time:**
+
+Model final dilatih menggunakan konfigurasi Exp-5 dengan maksimum 30 epoch. Proses training berhenti pada epoch ke-7 karena callback EarlyStopping. Waktu training model final adalah **64.82 detik**.
+
+**Callbacks:**
+
+1. **EarlyStopping**
+   - `monitor='val_loss'`
+   - `patience=3`
+   - `mode='min'`
+   - `restore_best_weights=True`
+
    EarlyStopping menghentikan training ketika validation loss tidak membaik selama tiga epoch dan mengembalikan bobot terbaik.
-2. ModelCheckpoint
-   - monitor='val_loss'
-   - save_best_only=True
-   - mode='min'
-   - File model: model_final.keras
-   ModelCheckpoint menyimpan model dengan validation loss terbaik.
-Training History:
-Epoch	Training Accuracy	Validation Accuracy	Training Loss	Validation Loss
-1	0.7501	0.9284	0.5700	0.2257
-2	0.9292	0.9503	0.2441	0.1616
-3	0.9499	0.9561	0.1855	0.1497
-4	0.9601	0.9589	0.1445	0.1453
-5	0.9662	0.9591	0.1245	0.1462
-6	0.9697	0.9599	0.1135	0.1477
-7	0.9724	0.9587	0.0994	0.1506
 
+2. **ModelCheckpoint**
+   - `monitor='val_loss'`
+   - `save_best_only=True`
+   - `mode='min'`
+   - File model: `model_final.keras`
+
+   ModelCheckpoint menyimpan model dengan validation loss terbaik.
+
+**Training History:**
+
+| Epoch | Training Accuracy | Validation Accuracy | Training Loss | Validation Loss |
+| ----- | ----------------- | ------------------- | ------------- | --------------- |
+| 1     | 0.7501            | 0.9284              | 0.5700        | 0.2257          |
+| 2     | 0.9292            | 0.9503              | 0.2441        | 0.1616          |
+| 3     | 0.9499            | 0.9561              | 0.1855        | 0.1497          |
+| 4     | 0.9601            | 0.9589              | 0.1445        | **0.1453**      |
+| 5     | 0.9662            | 0.9591              | 0.1245        | 0.1462          |
+| 6     | 0.9697            | 0.9599              | 0.1135        | 0.1477          |
+| 7     | 0.9724            | 0.9587              | 0.0994        | 0.1506          |
 
 - Epoch terbaik berdasarkan validation loss: epoch ke-4.
-- Validation loss terbaik: 0.1453.
+- Validation loss terbaik: `0.1453`.
 - Bobot terbaik dipulihkan dari epoch ke-4.
-Analisis Training:
 
-Apakah model mengalami overfitting?
+**Analisis Training:**
 
-Terdapat indikasi overfitting ringan setelah epoch ke-4. Training loss terus menurun, sedangkan validation loss mulai meningkat dari 0.1453 pada epoch ke-4 menjadi 0.1506 pada epoch ke-7. Oleh karena itu, bobot epoch ke-4 dipertahankan sebagai bobot terbaik melalui callback.
+**Apakah model mengalami overfitting?**
 
-Apakah model sudah converge?
+Terdapat indikasi overfitting ringan setelah epoch ke-4. Training loss terus menurun, sedangkan validation loss mulai meningkat dari `0.1453` pada epoch ke-4 menjadi `0.1506` pada epoch ke-7. Oleh karena itu, bobot epoch ke-4 dipertahankan sebagai bobot terbaik melalui callback.
+
+**Apakah model sudah converge?**
 
 Training loss terus menurun selama tujuh epoch. Namun, validation loss mencapai nilai terbaik pada epoch ke-4 lalu meningkat. Hal ini menunjukkan bahwa peningkatan pembelajaran pada data training setelah epoch ke-4 tidak diikuti peningkatan performa validation.
 
-Apakah perlu lebih banyak epoch?
+**Apakah perlu lebih banyak epoch?**
 
 Tidak perlu menambah epoch pada proses ini, karena EarlyStopping telah menghentikan training ketika validation loss tidak lagi membaik.
 
-Apakah learning rate sesuai?
+**Apakah learning rate sesuai?**
 
-Konfigurasi learning rate 0.0001 dipilih karena menghasilkan F1-Score Hoaks validation tertinggi pada eksperimen, yaitu 0.9388.
+Konfigurasi learning rate `0.0001` dipilih karena menghasilkan F1-Score Hoaks validation tertinggi pada eksperimen, yaitu `0.9388`.
 
-Computational Resource:
+**Computational Resource:**
 
 Rincian perangkat komputasi tidak dicantumkan pada ringkasan hasil notebook yang digunakan untuk menyusun bagian ini.
-6.3.7 Model Summary
+
+## 6.3.7 Model Summary
+
 Model final yang dipilih adalah BiLSTM untuk klasifikasi dua kelas, yaitu Non-Hoaks dan Hoaks. Model menggunakan embedding 50 dimensi, BiLSTM 64 unit pada setiap arah, dense layer 8 neuron dengan aktivasi ReLU, serta output sigmoid.
 
-Ringkasan Arsitektur Model:
-Layer	Output Shape	Parameter
-Input	(None, 15)	0
-Embedding	(None, 15, 50)	964.550
-SpatialDropout1D	(None, 15, 50)	0
-Bidirectional LSTM	(None, 128)	58.880
-Dense (ReLU)	(None, 8)	1.032
-Dropout	(None, 8)	0
-Dense (Sigmoid)	(None, 1)	9
-Total		1.024.471
+**Ringkasan Arsitektur Model:**
 
+| Layer              | Output Shape   | Parameter |
+| ------------------ | -------------- | --------- |
+| Input              | (None, 15)     | 0         |
+| Embedding          | (None, 15, 50) | 964.550   |
+| SpatialDropout1D   | (None, 15, 50) | 0         |
+| Bidirectional LSTM | (None, 128)    | 58.880    |
+| Dense (ReLU)       | (None, 8)      | 1.032     |
+| Dropout            | (None, 8)      | 0         |
+| Dense (Sigmoid)    | (None, 1)      | 9         |
+| **Total**          |                | **1.024.471** |
 
-Evaluasi Model Final:
-Metrik	Hasil
-Test Loss	0.1513
-Test Accuracy	0.9544
-Precision Hoaks	0.9272
-Recall Hoaks	0.9356
-F1-Score Hoaks	0.9314
-Macro Average F1-Score	0.9486
-Weighted Average F1-Score	0.9544
+**Evaluasi Model Final:**
 
+| Metrik                    | Hasil  |
+| ------------------------- | ------ |
+| Test Loss                 | 0.1513 |
+| Test Accuracy             | 0.9544 |
+| Precision Hoaks           | 0.9272 |
+| Recall Hoaks              | 0.9356 |
+| F1-Score Hoaks            | 0.9314 |
+| Macro Average F1-Score    | 0.9486 |
+| Weighted Average F1-Score | 0.9544 |
 
-Classification Report:
-Kelas	Precision	Recall	F1-Score	Support
-Non-Hoaks	0.9680	0.9637	0.9658	3.140
-Hoaks	0.9272	0.9356	0.9314	1.552
-Macro Average	0.9476	0.9496	0.9486	4.692
-Weighted Average	0.9545	0.9544	0.9544	4.692
+**Classification Report:**
 
+| Kelas            | Precision | Recall | F1-Score | Support |
+| ---------------- | --------- | ------ | -------- | ------- |
+| Non-Hoaks        | 0.9680    | 0.9637 | 0.9658   | 3.140   |
+| Hoaks            | 0.9272    | 0.9356 | 0.9314   | 1.552   |
+| Macro Average    | 0.9476    | 0.9496 | 0.9486   | 4.692   |
+| Weighted Average | 0.9545    | 0.9544 | 0.9544   | 4.692   |
 
-Confusion Matrix:
-Aktual / Prediksi	Non-Hoaks	Hoaks
-Aktual Non-Hoaks	3.026	114
-Aktual Hoaks	100	1.452
+**Confusion Matrix:**
 
+| Aktual / Prediksi | Non-Hoaks | Hoaks |
+| ----------------- | --------- | ----- |
+| Aktual Non-Hoaks  | 3.026     | 114   |
+| Aktual Hoaks      | 100       | 1.452 |
 
 Model memprediksi dengan benar 4.478 dari 4.692 data testing, sedangkan 214 data mengalami kesalahan klasifikasi.
 
-Penyimpanan Model:
+**Penyimpanan Model:**
 
 Model final disimpan dalam format Keras dengan nama file:
+
+```text
 model_final.keras
-Kesimpulan:
+```
 
-Model BiLSTM berhasil digunakan untuk mengklasifikasikan judul berita berbahasa Indonesia ke dalam kelas Non-Hoaks dan Hoaks. Dari sembilan eksperimen, Exp-5 dipilih karena menghasilkan F1-Score Hoaks validation tertinggi, yaitu 0.9388. Pada data testing, model memperoleh accuracy 0.9544 dan F1-Score Hoaks 0.9314. Hasil ini menunjukkan performa yang baik pada dataset pengujian, tetapi prediksi model tetap dapat keliru sehingga tidak dapat dijadikan satu-satunya dasar untuk menetapkan kebenaran suatu berita.
+**Kesimpulan:**
 
+Model BiLSTM berhasil digunakan untuk mengklasifikasikan judul berita berbahasa Indonesia ke dalam kelas Non-Hoaks dan Hoaks. Dari sembilan eksperimen, Exp-5 dipilih karena menghasilkan F1-Score Hoaks validation tertinggi, yaitu `0.9388`. Pada data testing, model memperoleh accuracy `0.9544` dan F1-Score Hoaks `0.9314`. Hasil ini menunjukkan performa yang baik pada dataset pengujian, tetapi prediksi model tetap dapat keliru sehingga tidak dapat dijadikan satu-satunya dasar untuk menetapkan kebenaran suatu berita.
 ## 7. EVALUATION  **[P]**
 
 ### 7.1 Metrik Evaluasi
