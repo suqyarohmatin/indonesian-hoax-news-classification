@@ -577,24 +577,30 @@ Kondisi tersebut berpotensi menimbulkan source bias karena model dapat mempelaja
 > **Catatan:** Ketiga visualisasi tersebut dibuat menggunakan Python dan Matplotlib pada Google Colab. Visualisasi distribusi kelas dan distribusi berdasarkan sumber menggunakan dataset sebelum cleaning, sedangkan visualisasi panjang judul menggunakan kolom `Title`, bukan isi artikel `FullText`.
 
 ---
-
 # 5. DATA PREPARATION
 
-Bagian ini menjelaskan tahapan transformasi dan preprocessing yang dilakukan terhadap dataset sebelum digunakan dalam proses pemodelan.
+Data Preparation merupakan tahap pengolahan dataset sebelum digunakan dalam proses pemodelan. Tahapan ini bertujuan memastikan data memiliki kualitas, struktur, dan format yang sesuai untuk proses klasifikasi berita Hoaks dan Non-Hoaks.
 
 ## 5.1 Data Cleaning
 
 Data cleaning dilakukan untuk memastikan data yang digunakan memiliki struktur dan kualitas yang sesuai untuk proses klasifikasi.
 
-Tahapan yang dilakukan meliputi:
-
 ### 1. Handling Missing Values
 
-Pada pemeriksaan awal ditemukan 21 nilai kosong pada kolom `Title`.
+Pada pemeriksaan awal ditemukan nilai kosong pada beberapa kolom dataset.
+
+Hasil pemeriksaan menunjukkan:
+
+| Kolom | Jumlah Missing Values |
+|---|---:|
+| Title | 21 |
+| Timestamp | 21 |
+| text_clean | 27 |
+| hoax | 0 |
 
 Strategi yang digunakan adalah menghapus baris yang memiliki nilai kosong pada kolom `Title` menggunakan fungsi `dropna()`.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 data = data.dropna(subset=['Title'])
@@ -606,98 +612,13 @@ Hasilnya, sebanyak 21 baris data dihapus sehingga jumlah data berkurang dari 31.
 
 Setelah penghapusan tersebut, masih terdapat enam nilai kosong pada kolom `text_clean`. Namun, kolom `text_clean` tidak digunakan dalam pemodelan akhir sehingga tidak dilakukan penghapusan tambahan berdasarkan kolom tersebut.
 
-### 2. Removing Duplicates
+### 2. Removing Category Tags
 
-Penghapusan data duplikat dilakukan berdasarkan kesamaan judul berita.
-
-Sebelum dibandingkan, teks pada kolom `Title` diubah menjadi huruf kecil dan penanda kategori pada awal judul dihapus.
-
-Langkah ini dilakukan agar judul dengan perbedaan penanda kategori dan huruf kapital dapat diperiksa secara lebih konsisten.
-
-Hasil pemeriksaan menemukan 49 kelompok judul duplikat dengan jumlah 50 baris duplikat tambahan.
-
-Sebelum penghapusan, dilakukan pemeriksaan konflik label. Hasilnya menunjukkan tidak ditemukan judul yang sama dengan label berbeda.
-
-Penghapusan dilakukan menggunakan fungsi:
-
-```python
-data = data.drop_duplicates(
-    subset=['Title'],
-    keep='first'
-).copy()
-```
-
-Hasilnya, jumlah data berkurang dari 31.332 menjadi 31.282 baris.
-
-### 3. Data Type Conversion
-
-Konversi tipe data dilakukan untuk memastikan kolom `Timestamp` dapat diproses menjadi format tanggal.
-
-Pada proses ini, format tanggal dari sumber yang berbeda diseragamkan melalui beberapa tahapan, yaitu:
-
-1. Menghapus awalan `Kompas.com -` apabila tersedia.
-2. Menghapus keterangan `Diperbarui`.
-3. Menghapus nama hari pada awal tanggal.
-4. Menghapus keterangan waktu `WIB`.
-5. Mengubah nama bulan Bahasa Indonesia menjadi Bahasa Inggris.
-6. Mengonversi data menggunakan fungsi `pd.to_datetime()`.
-
-Implementasi:
-
-```python
-data['Timestamp'] = pd.to_datetime(
-    ts,
-    format='mixed',
-    dayfirst=True,
-    errors='coerce'
-)
-
-data['Timestamp'] = (
-    data['Timestamp'].dt.strftime('%Y-%m-%d')
-)
-```
-
-Hasil konversi:
-
-| Keterangan | Jumlah |
-|---|---:|
-| Total data | 31.282 |
-| Timestamp berhasil dikonversi | 31.282 |
-| Timestamp gagal dikonversi | 0 |
-
-Kolom `Timestamp` selanjutnya digunakan untuk pemeriksaan distribusi tahun berdasarkan kategori berita, kemudian dihapus karena tidak digunakan sebagai fitur utama dalam pemodelan.
-
-### Hasil Akhir Data Cleaning
-
-| Keterangan | Jumlah |
-|---|---:|
-| Data awal | 31.353 |
-| Data dihapus karena Title kosong | 21 |
-| Data setelah penanganan missing values | 31.332 |
-| Data duplikat tambahan yang dihapus | 50 |
-| **Data setelah cleaning** | **31.282** |
-
-Distribusi label setelah proses cleaning:
-
-| Kelas | Jumlah | Persentase |
-|---|---:|---:|
-| Valid (0) | 20.940 | 66,94% |
-| Hoaks (1) | 10.342 | 33,06% |
-| **Total** | **31.282** | **100%** |
-
-## 5.2 Feature Engineering
-
-Feature engineering dilakukan untuk memilih fitur yang relevan dengan tujuan klasifikasi dan menghapus fitur yang tidak diperlukan.
-
-Tahapan yang dilakukan adalah sebagai berikut:
-
-### 1. Menghapus Penanda Kategori pada Judul
-
-Menghapus penanda kategori yang terdapat pada awal judul berita, seperti `[SALAH]`, `[BENAR]`, `[HOAX]`, dan penanda lainnya.
+Penghapusan penanda kategori dilakukan terhadap penanda yang terdapat pada awal judul berita, seperti `[SALAH]`, `[BENAR]`, `[HOAX]`, dan penanda lainnya.
 
 Penghapusan dilakukan menggunakan Regular Expression (Regex) agar model tidak terlalu bergantung pada penanda kategori yang berpotensi memberikan petunjuk langsung terhadap label.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 import re
@@ -713,36 +634,180 @@ def hapus_tags(title):
 data['Title'] = data['Title'].apply(hapus_tags)
 ```
 
-### 2. Menghapus Fitur yang Tidak Digunakan
+### 3. Lowercasing
+
+Lowercasing dilakukan dengan mengubah seluruh teks pada kolom `Title` menjadi huruf kecil.
+
+Tahapan ini bertujuan menyeragamkan format penulisan sehingga kata yang sama tidak dianggap berbeda hanya karena penggunaan huruf kapital.
+
+**Implementasi:**
+
+```python
+data['Title'] = data['Title'].str.lower()
+```
+
+### 4. Removing Duplicates
+
+Penghapusan data duplikat dilakukan berdasarkan kesamaan judul berita pada kolom `Title`.
+
+Sebelum dibandingkan, judul telah melalui proses penghapusan penanda kategori dan lowercasing. Langkah ini membuat pemeriksaan judul duplikat menjadi lebih konsisten.
+
+Hasil pemeriksaan menemukan 49 kelompok judul duplikat dengan jumlah 50 baris duplikat tambahan.
+
+Sebelum penghapusan dilakukan, terlebih dahulu diperiksa apakah terdapat judul yang sama dengan label berbeda. Hasil pemeriksaan menunjukkan tidak ditemukan judul yang memiliki konflik label.
+
+**Implementasi pemeriksaan konflik label:**
+
+```python
+konflik_label = (
+    data.groupby('Title')
+    .agg(
+        jumlah=('Title', 'size'),
+        jumlah_label=('hoax', 'nunique'),
+        daftar_label=('hoax', 'unique')
+    )
+    .reset_index()
+)
+
+konflik_label = konflik_label[
+    konflik_label['jumlah_label'] > 1
+]
+```
+
+Hasil pemeriksaan:
+
+- Jumlah kelompok judul duplikat: 49.
+- Jumlah baris duplikat tambahan: 50.
+- Jumlah judul dengan konflik label: 0.
+
+Karena tidak ditemukan konflik label, penghapusan duplikat dilakukan dengan mempertahankan kemunculan pertama.
+
+**Implementasi:**
+
+```python
+data = data.drop_duplicates(
+    subset=['Title'],
+    keep='first'
+).copy()
+```
+
+Hasilnya, jumlah data berkurang dari 31.332 menjadi 31.282 baris.
+
+### 5. Data Type Conversion
+
+Konversi tipe data dilakukan untuk menyeragamkan format tanggal pada kolom `Timestamp`.
+
+Pada proses ini, format tanggal dari berbagai sumber disesuaikan melalui beberapa tahapan, yaitu:
+
+1. Menghapus awalan `Kompas.com -` apabila tersedia.
+2. Menghapus keterangan `Diperbarui`.
+3. Menghapus nama hari pada awal tanggal.
+4. Menghapus keterangan waktu `WIB`.
+5. Mengubah nama bulan Bahasa Indonesia menjadi Bahasa Inggris.
+6. Menghapus bagian waktu `00:00:00` apabila tersedia.
+7. Mengonversi data menggunakan fungsi `pd.to_datetime()`.
+
+**Implementasi konversi tanggal:**
+
+```python
+data['Timestamp'] = pd.to_datetime(
+    ts,
+    format='mixed',
+    dayfirst=True,
+    errors='coerce'
+)
+
+data['Timestamp'] = (
+    data['Timestamp'].dt.strftime('%Y-%m-%d')
+)
+```
+
+**Hasil konversi:**
+
+| Keterangan | Jumlah |
+|---|---:|
+| Total data | 31.282 |
+| Timestamp berhasil dikonversi | 31.282 |
+| Timestamp gagal dikonversi | 0 |
+
+Kolom `Timestamp` selanjutnya digunakan untuk pemeriksaan distribusi tahun berdasarkan kategori berita. Setelah pemeriksaan selesai, kolom tersebut dihapus karena tidak digunakan sebagai fitur utama dalam pemodelan.
+
+### Hasil Akhir Data Cleaning
+
+| Keterangan | Jumlah |
+|---|---:|
+| Data awal | 31.353 |
+| Data dihapus karena Title kosong | 21 |
+| Data setelah penanganan missing values | 31.332 |
+| Data duplikat tambahan yang dihapus | 50 |
+| **Data setelah cleaning** | **31.282** |
+
+**Distribusi label setelah proses cleaning:**
+
+| Kelas | Jumlah | Persentase |
+|---|---:|---:|
+| Valid (0) | 20.940 | 66,94% |
+| Hoaks (1) | 10.342 | 33,06% |
+| **Total** | **31.282** | **100%** |
+
+## 5.2 Feature Engineering
+
+Feature engineering dilakukan untuk memilih fitur yang relevan dengan tujuan klasifikasi dan menghapus fitur yang tidak diperlukan dalam proses pemodelan.
+
+### 1. Pemeriksaan Distribusi Tahun
 
 Pada tahap awal dilakukan pemeriksaan distribusi tahun berdasarkan kategori berita menggunakan kolom `Timestamp`.
 
-Hasil pemeriksaan kemudian digunakan sebagai bahan pertimbangan dalam pemilihan fitur.
+Pemeriksaan ini dilakukan untuk mengetahui persebaran data berita berdasarkan tahun dan kategori.
 
-Kolom sementara `Year` dan `Kategori_Hoax` digunakan untuk membantu pemeriksaan distribusi tersebut. Setelah pemeriksaan selesai, kolom berikut dihapus:
+Kolom sementara `Year` dan `Kategori_Hoax` digunakan untuk membantu proses pemeriksaan tersebut.
+
+Setelah pemeriksaan selesai, kolom sementara tidak digunakan sebagai fitur pemodelan.
+
+### 2. Menghapus Fitur yang Tidak Digunakan
+
+Setelah proses pemeriksaan distribusi tahun selesai, beberapa kolom dihapus karena tidak digunakan sebagai input utama dalam pemodelan.
+
+Kolom yang dihapus meliputi:
 
 - `Timestamp`
 - `Year`
 - `Kategori_Hoax`
 - `text_clean`
 
-Penghapusan dilakukan karena kolom-kolom tersebut tidak digunakan sebagai input utama dalam pemodelan akhir.
+**Implementasi:**
+
+```python
+data.drop(
+    columns=['Timestamp', 'Year', 'Kategori_Hoax'],
+    inplace=True
+)
+
+data.drop(
+    columns=['text_clean'],
+    inplace=True
+)
+```
+
+Penghapusan dilakukan agar dataset hanya menyimpan fitur yang diperlukan dalam proses klasifikasi.
 
 ### 3. Pemilihan Fitur dan Target
 
-Setelah proses cleaning dan pemilihan fitur, dataset akhir terdiri dari dua kolom, yaitu:
+Setelah proses cleaning dan pemilihan fitur selesai, dataset akhir terdiri dari dua kolom, yaitu:
 
-- `Title` sebagai variabel input (X).
-- `hoax` sebagai variabel target (y).
+| Kolom | Keterangan |
+|---|---|
+| `Title` | Variabel input (X), berupa judul berita |
+| `hoax` | Variabel target (y), berupa label klasifikasi |
 
-Implementasi:
+**Implementasi:**
 
 ```python
 X = data['Title']
 y = data['hoax']
 ```
 
-Dengan demikian, model menggunakan judul berita untuk memprediksi label klasifikasi.
+Dengan demikian, model menggunakan judul berita untuk memprediksi label klasifikasi, yaitu Valid atau Non-Hoaks (0) dan Hoaks (1).
 
 ## 5.3 Data Splitting
 
@@ -763,9 +828,9 @@ Pembagian data dilakukan menggunakan fungsi `train_test_split()` dari library Sc
 
 Tahap pertama memisahkan 70% data training dan 30% data sementara. Selanjutnya, data sementara dibagi kembali menjadi data validation dan testing dengan perbandingan yang sama.
 
-Metode stratify digunakan untuk mempertahankan proporsi kelas valid dan hoaks pada masing-masing bagian data. Selain itu, digunakan `random_state=42` agar proses pembagian menghasilkan hasil yang konsisten ketika kode dijalankan kembali.
+Metode `stratify` digunakan untuk mempertahankan proporsi kelas Valid dan Hoaks pada masing-masing bagian data. Selain itu, digunakan `random_state=42` agar proses pembagian menghasilkan hasil yang konsisten ketika kode dijalankan kembali.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -793,7 +858,7 @@ X_val, X_test, y_val, y_test = train_test_split(
 )
 ```
 
-Distribusi kelas pada setiap bagian data sebelum balancing:
+### Distribusi Kelas Sebelum Balancing
 
 | Dataset | Valid (0) | Hoaks (1) | Total |
 |---|---:|---:|---:|
@@ -815,12 +880,12 @@ Dalam proyek ini, kelas Valid (0) merupakan kelas mayoritas, sedangkan kelas Hoa
 Tahapan yang dilakukan adalah:
 
 1. Menggabungkan fitur dan label dari data training.
-2. Memisahkan data berdasarkan kelas valid dan hoaks.
-3. Mengambil sampel kelas valid sebanyak jumlah data hoaks.
+2. Memisahkan data berdasarkan kelas Valid dan Hoaks.
+3. Mengambil sampel kelas Valid sebanyak jumlah data Hoaks.
 4. Menggabungkan kembali kedua kelas.
 5. Mengacak data training hasil balancing.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 # Menggabungkan fitur dan label training
@@ -870,9 +935,9 @@ Balancing hanya diterapkan pada data training. Data validation dan testing tetap
 
 Stopword removal merupakan tahapan preprocessing untuk menghapus kata-kata yang dianggap kurang memiliki informasi penting dalam proses klasifikasi teks.
 
-Pada proyek ini digunakan library Sastrawi untuk memperoleh daftar stopword bahasa Indonesia.
+Pada proyek ini digunakan library Sastrawi untuk memperoleh daftar stopword Bahasa Indonesia.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import (
@@ -894,7 +959,9 @@ kata_penting = {
 stopwords = stopwords - kata_penting
 ```
 
-Selanjutnya dibuat fungsi untuk menghapus stopword dari teks:
+Selanjutnya dibuat fungsi untuk menghapus stopword dari teks.
+
+**Implementasi fungsi:**
 
 ```python
 def remove_stopwords(text):
@@ -911,17 +978,22 @@ def remove_stopwords(text):
     return ' '.join(filtered_words)
 ```
 
-Penerapan stopword removal dilakukan pada data training, validation, dan testing.
+Penerapan stopword removal dilakukan pada data training, validation, dan testing. Data training yang digunakan berasal dari hasil balancing.
+
+**Implementasi:**
 
 ```python
-X_train = X_train.apply(remove_stopwords)
+# Training berasal dari data hasil balancing
+X_train = train_balanced['Title'].apply(remove_stopwords)
+
+# Validation dan testing berasal dari data sebelum balancing
 X_val = X_val.apply(remove_stopwords)
 X_test = X_test.apply(remove_stopwords)
 ```
 
 Dalam proses ini, kata negasi seperti `tidak`, `bukan`, `belum`, dan `jangan` dipertahankan karena dapat memengaruhi makna suatu pernyataan.
 
-Contoh hasil stopword removal:
+**Contoh hasil stopword removal:**
 
 | Sebelum | Sesudah |
 |---|---|
@@ -933,9 +1005,9 @@ Contoh hasil stopword removal:
 
 Stemming merupakan proses mengubah kata yang memiliki imbuhan menjadi bentuk kata dasar.
 
-Pada proyek ini digunakan library **Sastrawi Stemmer** untuk melakukan proses stemming pada teks berbahasa Indonesia.
+Pada proyek ini digunakan library Sastrawi Stemmer untuk melakukan proses stemming pada teks berbahasa Indonesia.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
@@ -954,12 +1026,24 @@ Beberapa contoh kata yang dilindungi antara lain:
 - `meninggal`
 - `relawan`
 - `kejaksaan`
+- `terkait`
+- `peserta`
+- `pemimpin`
+- `pimpinan`
 - `kementerian`
+- `pengamat`
+- `alasan`
+- `ketum`
+- `akui`
+- `selama`
+- `melalui`
+- `berantai`
+- `bali`
 - `pernyataan`
 
 Selain itu, digunakan `lru_cache` untuk menyimpan hasil stemming kata yang telah diproses sehingga pemrosesan kata yang sama tidak perlu dilakukan berulang kali.
 
-Implementasi:
+**Implementasi:**
 
 ```python
 from functools import lru_cache
@@ -972,7 +1056,9 @@ def stem_kata(kata):
     return stemmer.stem(kata)
 ```
 
-Selanjutnya, dibuat fungsi stemming untuk memproses setiap kata dalam teks:
+Selanjutnya, dibuat fungsi stemming untuk memproses setiap kata dalam teks.
+
+**Implementasi fungsi:**
 
 ```python
 def stemming(text):
@@ -984,7 +1070,9 @@ def stemming(text):
     )
 ```
 
-Penerapan stemming dilakukan pada seluruh bagian data:
+Penerapan stemming dilakukan pada seluruh bagian data.
+
+**Implementasi:**
 
 ```python
 X_train = X_train.apply(stemming)
@@ -992,7 +1080,7 @@ X_val = X_val.apply(stemming)
 X_test = X_test.apply(stemming)
 ```
 
-Contoh hasil stemming:
+**Contoh hasil stemming:**
 
 | Sebelum | Sesudah |
 |---|---|
@@ -1008,15 +1096,15 @@ Berikut ringkasan tahapan Data Preparation yang dilakukan:
 
 | Tahapan | Apa yang Dilakukan? | Mengapa Dilakukan? | Implementasi |
 |---|---|---|---|
-| **Data Cleaning** | Menangani missing values dan menghapus data duplikat. | Memastikan data memiliki informasi utama yang dibutuhkan dan mengurangi redundansi. | `dropna()` dan `drop_duplicates()` |
-| **Feature Engineering** | Memilih `Title` sebagai fitur input dan `hoax` sebagai target. | Memusatkan klasifikasi pada judul berita. | Pemilihan kolom Pandas |
-| **Text Cleaning** | Menghapus penanda kategori di awal judul. | Mengurangi petunjuk kategori yang terdapat pada judul. | Regular Expression (Regex) |
-| **Lowercasing** | Mengubah seluruh teks menjadi huruf kecil. | Menyeragamkan format penulisan. | `str.lower()` |
-| **Timestamp Processing** | Menyeragamkan format tanggal dan memeriksa distribusi tahun. | Memastikan data tanggal dapat diperiksa dengan format yang konsisten. | `pd.to_datetime()` |
-| **Data Splitting** | Membagi data menjadi training, validation, dan testing dengan perbandingan 70:15:15. | Memisahkan proses pembelajaran dan evaluasi. | `train_test_split()` |
-| **Data Balancing** | Menyeimbangkan kelas pada data training. | Mengurangi ketimpangan jumlah kelas ketika proses pelatihan. | Undersampling |
-| **Stopword Removal** | Menghapus kata yang kurang informatif dan mempertahankan kata negasi. | Mengurangi kata yang kurang berkontribusi terhadap klasifikasi tanpa menghilangkan kata negasi penting. | Sastrawi StopWordRemover |
-| **Stemming** | Mengubah kata berimbuhan menjadi kata dasar. | Menyeragamkan bentuk kata dalam teks. | Sastrawi Stemmer dan `lru_cache` |
+| Data Cleaning | Menangani missing values dan menghapus data duplikat. | Memastikan data memiliki informasi utama yang dibutuhkan dan mengurangi redundansi. | `dropna()` dan `drop_duplicates()` |
+| Removing Category Tags | Menghapus penanda kategori di awal judul. | Mengurangi petunjuk kategori yang terdapat pada judul. | Regular Expression (Regex) |
+| Lowercasing | Mengubah seluruh teks menjadi huruf kecil. | Menyeragamkan format penulisan. | `str.lower()` |
+| Timestamp Processing | Menyeragamkan format tanggal dan memeriksa distribusi tahun. | Memastikan data tanggal dapat diperiksa dengan format yang konsisten. | `pd.to_datetime()` |
+| Feature Engineering | Memilih Title sebagai fitur input dan hoax sebagai target. | Memusatkan klasifikasi pada judul berita. | Pemilihan kolom Pandas |
+| Data Splitting | Membagi data menjadi training, validation, dan testing dengan perbandingan 70:15:15. | Memisahkan proses pembelajaran dan evaluasi. | `train_test_split()` |
+| Data Balancing | Menyeimbangkan kelas pada data training. | Mengurangi ketimpangan jumlah kelas ketika proses pelatihan. | Undersampling |
+| Stopword Removal | Menghapus kata yang kurang informatif dan mempertahankan kata negasi. | Mengurangi kata yang kurang berkontribusi terhadap klasifikasi tanpa menghilangkan kata negasi penting. | Sastrawi StopWordRemover |
+| Stemming | Mengubah kata berimbuhan menjadi kata dasar. | Menyeragamkan bentuk kata dalam teks. | Sastrawi Stemmer dan `lru_cache` |
 
 ### Kesimpulan Data Preparation
 
@@ -1026,9 +1114,15 @@ Fitur yang digunakan untuk pemodelan adalah judul berita (`Title`) sebagai input
 
 Dataset kemudian dibagi menjadi training, validation, dan testing menggunakan perbandingan 70:15:15 dengan metode stratified split dan `random_state=42`.
 
-Pada data training dilakukan undersampling sehingga jumlah data berkurang dari 21.897 menjadi 14.478 data dengan distribusi kelas yang seimbang, yaitu 7.239 data valid dan 7.239 data hoaks.
+Pada data training dilakukan undersampling sehingga jumlah data berkurang dari 21.897 menjadi 14.478 data dengan distribusi kelas yang seimbang, yaitu 7.239 data Valid dan 7.239 data Hoaks.
 
 Selanjutnya, teks diproses melalui tahapan stopword removal dan stemming menggunakan library Sastrawi. Kata negasi tetap dipertahankan agar makna pernyataan tidak berubah secara berlebihan.
+
+Setelah seluruh proses selesai, data hasil preprocessing disimpan dalam tiga file, yaitu:
+
+- `train_processed.csv`
+- `val_processed.csv`
+- `test_processed.csv`
 
 Dengan demikian, tahapan Data Preparation telah dilakukan dan data siap digunakan untuk proses pemodelan Machine Learning.
 
