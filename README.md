@@ -1907,7 +1907,9 @@ model_final.keras
 **Kesimpulan:**
 
 Model BiLSTM berhasil digunakan untuk mengklasifikasikan judul berita berbahasa Indonesia ke dalam kelas Non-Hoaks dan Hoaks. Dari sembilan eksperimen, Exp-5 dipilih karena menghasilkan F1-Score Hoaks validation tertinggi, yaitu `0.9388`. Pada data testing, model memperoleh accuracy `0.9544` dan F1-Score Hoaks `0.9314`. Hasil ini menunjukkan performa yang baik pada dataset pengujian, tetapi prediksi model tetap dapat keliru sehingga tidak dapat dijadikan satu-satunya dasar untuk menetapkan kebenaran suatu berita.
-7. EVALUATION [P]
+
+
+. EVALUATION [P]
 Evaluasi dilakukan untuk mengetahui kemampuan model dalam mengklasifikasikan judul berita berbahasa Indonesia ke dalam dua kelas, yaitu Valid/Non-Hoaks (0) dan Hoaks (1). Evaluasi menggunakan data validation untuk membantu pemilihan model dan data testing untuk mengukur performa akhir pada data yang tidak digunakan dalam proses pelatihan.
 
 Pada laporan ini, hasil testing yang tersedia secara lengkap adalah hasil model Deep Learning BiLSTM. Hasil testing Multinomial Naive Bayes dan SVM belum tercantum pada bahan eksperimen yang tersedia. Oleh karena itu, hasil kedua model tersebut disajikan sebagai hasil validation dan tidak dianggap sebagai hasil evaluasi testing.
@@ -2154,6 +2156,7 @@ Pembelajaran yang didapat:
 Melalui proyek ini, mahasiswa mempelajari proses Machine Learning Lifecycle mulai dari perumusan masalah, pemahaman data, preprocessing teks, pembagian data, penyeimbangan kelas, perancangan model, optimasi hyperparameter, hingga evaluasi. Proyek ini juga menunjukkan pentingnya pemeriksaan kualitas label, pencegahan data leakage, penggunaan metrik yang sesuai, serta analisis keterbatasan dataset sebelum menarik kesimpulan.
 9. FUTURE WORK
 Pengembangan selanjutnya diperlukan untuk meningkatkan kualitas data, kemampuan generalisasi model, serta kesiapan sistem apabila akan digunakan oleh pengguna.
+Catatan checklist: Bagian Future Work berisi rencana yang belum dilakukan pada eksperimen saat ini. Karena itu, seluruh kotak pada bagian ini sengaja dibiarkan belum dicentang.
 
 Data:
 - [ ] Mengumpulkan lebih banyak data dari sumber yang beragam.
@@ -2187,6 +2190,8 @@ https://github.com/suqyarohmatin/indonesian-hoax-news-classification
 Repository proyek digunakan untuk menyimpan notebook, kode pemrosesan data, dokumentasi, dan hasil eksperimen.
 
 Komponen yang perlu tersedia di repository:
+Tanda centang hanya diberikan pada komponen yang keberadaannya didukung oleh file atau informasi yang tersedia. Komponen lain dibiarkan belum dicentang sampai dipastikan sudah diunggah ke repository GitHub.
+
 - [x] Notebook Data Preparation (02_Data_Preparation.ipynb).
 - [ ] Notebook eksperimen Multinomial Naive Bayes dan hasil tuning.
 - [ ] Notebook eksperimen SVM dan hasil tuning.
@@ -2330,12 +2335,14 @@ Risiko dan pertimbangan etika	Potensi source bias karena sumber berita valid dan
 Referensi awal	Jocelynne, C., Wijayakusuma, I. L., & Harini, L. P. I. (2025). Detection of Political Hoax News Using Fine-Tuning IndoBERT. Journal of Applied Informatics and Computing, 9(2), 354–360. https://doi.org/10.30871/jaic.v9i2.8989; Rachmawati, O. C. R., & Darmawan, Z. M. E. (2024). The Comparison of Deep Learning Models for Indonesian Political Hoax News Detection. CommIT Journal, 18(2), 123–135. https://doi.org/10.21512/commit.v18i2.10929
 
 
-Kriteria persetujuan dosen:
-- [ ] Ide berasal dari mahasiswa dan telah dirumuskan sebagai proyek kelompok.
-- [ ] Selaras dengan SDG 16 dan Target 16.10.
-- [ ] Dapat dirumuskan sebagai masalah Machine Learning dengan target yang jelas.
-- [ ] Dataset tersedia dan memiliki label untuk supervised learning.
-- [ ] Rencana model mencakup baseline, advanced Machine Learning, dan Deep Learning.
+Pemeriksaan kelengkapan ide kelompok:
+Tanda centang berikut didasarkan pada informasi yang sudah tercantum dalam laporan. Ini menunjukkan kelengkapan isi pengajuan ide, bukan persetujuan resmi dari dosen.
+
+- [x] Ide berasal dari mahasiswa dan telah dirumuskan sebagai proyek kelompok.
+- [x] Selaras dengan SDG 16 dan Target 16.10.
+- [x] Dapat dirumuskan sebagai masalah Machine Learning dengan target yang jelas.
+- [x] Dataset tersedia dan memiliki label untuk supervised learning.
+- [x] Rencana model mencakup baseline, advanced Machine Learning, dan Deep Learning.
 DAFTAR PUSTAKA
 Jocelynne, C., Wijayakusuma, I. L., & Harini, L. P. I. (2025). Detection of Political Hoax News Using Fine-Tuning IndoBERT. Journal of Applied Informatics and Computing, 9(2), 354–360. https://doi.org/10.30871/jaic.v9i2.8989
 
@@ -2344,5 +2351,3 @@ Kaggle. (n.d.). Indonesian Fact and Hoax Political News. https://www.kaggle.com/
 Rachmawati, O. C. R., & Darmawan, Z. M. E. (2024). The Comparison of Deep Learning Models for Indonesian Political Hoax News Detection. CommIT Journal, 18(2), 123–135. https://doi.org/10.21512/commit.v18i2.10929
 
 United Nations. (2015). Transforming our world: The 2030 Agenda for Sustainable Development. https://sdgs.un.org/2030agenda
-- [ ] Dataset tersedia, legal/etis digunakan, dan cukup besar
-- [ ] Layak untuk tiga model termasuk deep learning dalam 6 minggu
