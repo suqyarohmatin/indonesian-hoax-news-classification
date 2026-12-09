@@ -1907,379 +1907,442 @@ model_final.keras
 **Kesimpulan:**
 
 Model BiLSTM berhasil digunakan untuk mengklasifikasikan judul berita berbahasa Indonesia ke dalam kelas Non-Hoaks dan Hoaks. Dari sembilan eksperimen, Exp-5 dipilih karena menghasilkan F1-Score Hoaks validation tertinggi, yaitu `0.9388`. Pada data testing, model memperoleh accuracy `0.9544` dan F1-Score Hoaks `0.9314`. Hasil ini menunjukkan performa yang baik pada dataset pengujian, tetapi prediksi model tetap dapat keliru sehingga tidak dapat dijadikan satu-satunya dasar untuk menetapkan kebenaran suatu berita.
-## 7. EVALUATION  **[P]**
-
-### 7.1 Metrik Evaluasi
+7. EVALUATION [P]
+Evaluasi dilakukan untuk mengetahui kemampuan model dalam mengklasifikasikan judul berita berbahasa Indonesia ke dalam dua kelas, yaitu Valid/Non-Hoaks (0) dan Hoaks (1). Evaluasi menggunakan data validation untuk membantu pemilihan model dan data testing untuk mengukur performa akhir pada data yang tidak digunakan dalam proses pelatihan.
 
-**Pilih metrik yang sesuai dengan jenis tugas:**
-
-#### **Untuk Klasifikasi:**
-- **Accuracy**: Proporsi prediksi yang benar
-- **Precision**: TP / (TP + FP)
-- **Recall**: TP / (TP + FN)
-- **F1-Score**: Harmonic mean dari precision dan recall
-- **ROC-AUC**: Area under ROC curve
-- **Confusion Matrix**: Visualisasi prediksi
-
-#### **Untuk Regresi:**
-- **MSE (Mean Squared Error)**: Rata-rata kuadrat error
-- **RMSE (Root Mean Squared Error)**: Akar dari MSE
-- **MAE (Mean Absolute Error)**: Rata-rata absolute error
-- **R² Score**: Koefisien determinasi
-- **MAPE (Mean Absolute Percentage Error)**: Error dalam persentase
+Pada laporan ini, hasil testing yang tersedia secara lengkap adalah hasil model Deep Learning BiLSTM. Hasil testing Multinomial Naive Bayes dan SVM belum tercantum pada bahan eksperimen yang tersedia. Oleh karena itu, hasil kedua model tersebut disajikan sebagai hasil validation dan tidak dianggap sebagai hasil evaluasi testing.
+7.1 Metrik Evaluasi
+Proyek ini merupakan permasalahan binary text classification, sehingga metrik evaluasi yang digunakan adalah Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix. Metrik tambahan berupa Macro F1-Score dan Weighted F1-Score digunakan untuk memberikan gambaran performa pada kedua kelas.
 
-#### **Untuk NLP (Text Classification):**
-- **Accuracy**
-- **F1-Score** (terutama untuk imbalanced data)
-- **Precision & Recall**
-- **Perplexity** (untuk language models)
+Kelas positif dalam evaluasi ditetapkan sebagai Hoaks (1), sedangkan kelas negatif adalah Valid/Non-Hoaks (0).
+Metrik	Rumus/Keterangan	Tujuan Penggunaan
+Accuracy	(TP + TN) / (TP + TN + FP + FN)	Mengukur proporsi seluruh prediksi yang benar.
+Precision Hoaks	TP / (TP + FP)	Mengukur ketepatan model ketika memprediksi suatu judul sebagai Hoaks.
+Recall Hoaks	TP / (TP + FN)	Mengukur kemampuan model menemukan berita Hoaks yang sebenarnya.
+F1-Score Hoaks	2 × (Precision × Recall) / (Precision + Recall)	Menyeimbangkan Precision dan Recall pada kelas Hoaks.
+Macro F1-Score	Rata-rata F1-Score dari kedua kelas	Menilai performa kedua kelas dengan bobot yang sama.
+Weighted F1-Score	Rata-rata F1-Score dengan bobot jumlah sampel	Menggambarkan performa keseluruhan dengan mempertimbangkan jumlah data tiap kelas.
+Confusion Matrix	Tabel perbandingan label aktual dan prediksi	Mengetahui jumlah prediksi benar dan jenis kesalahan klasifikasi.
 
-#### **Untuk Computer Vision:**
-- **Accuracy**
-- **IoU (Intersection over Union)** - untuk object detection/segmentation
-- **Dice Coefficient** - untuk segmentation
-- **mAP (mean Average Precision)** - untuk object detection
 
-#### **Untuk Clustering:**
-- **Silhouette Score**
-- **Davies-Bouldin Index**
-- **Calinski-Harabasz Index**
+Alasan pemilihan metrik:
 
-#### **Untuk Recommender System:**
-- **RMSE**
-- **Precision@K**
-- **Recall@K**
-- **NDCG (Normalized Discounted Cumulative Gain)**
+Accuracy digunakan untuk memberikan gambaran ketepatan prediksi secara keseluruhan. Namun, Accuracy saja belum cukup karena dataset memiliki distribusi kelas yang tidak seimbang, yaitu kelas Valid lebih banyak daripada kelas Hoaks. Oleh karena itu, Precision, Recall, dan F1-Score pada kelas Hoaks menjadi perhatian utama.
 
-**Justifikasi pemilihan metrik:** [Mengapa metrik ini selaras dengan Objective di Bab 3.2? Mengapa accuracy saja cukup/tidak cukup?]
+Precision Hoaks penting untuk mengetahui seberapa banyak judul yang diprediksi Hoaks memang termasuk kelas Hoaks. Recall Hoaks penting untuk mengetahui seberapa banyak berita Hoaks yang berhasil ditemukan oleh model. F1-Score digunakan untuk melihat keseimbangan antara Precision dan Recall.
 
-### 7.2 Hasil Evaluasi Model (pada Test Set)
+Macro F1-Score juga digunakan karena memberikan bobot yang sama kepada kelas Valid dan Hoaks. Confusion Matrix digunakan untuk melihat jenis kesalahan prediksi secara lebih rinci. ROC-AUC tidak dicantumkan karena nilai hasil evaluasinya belum tersedia pada hasil eksperimen yang digunakan dalam laporan ini.
+7.2 Hasil Evaluasi Model
+7.2.1 Model 1 — Multinomial Naive Bayes
+Hasil evaluasi Multinomial Naive Bayes yang tersedia pada notebook adalah hasil validation. Setelah hyperparameter tuning, model menggunakan konfigurasi alpha=0.5 dan fit_prior=True.
 
-> Semua prediksi dievaluasi pada **test set** yang tidak pernah dipakai saat training maupun tuning.
+Hasil validation setelah tuning:
+Metrik	Nilai
+Accuracy	0.9427
+Precision Macro	0.9327
+Recall Macro	0.9389
+F1-Score Macro	0.9357
+F1-Score Weighted	0.9429
+Log Loss	0.1587
 
-#### 7.2.1 Model 1 (Baseline)
 
-**Metrik:**
-```
-[Tuliskan hasil metrik, contoh:]
-- Accuracy: 0.75
-- Precision: 0.73
-- Recall: 0.76
-- F1-Score: 0.74
-```
+Hasil tersebut menunjukkan bahwa model memperoleh Accuracy sebesar 0.9427 dan Macro F1-Score sebesar 0.9357 pada data validation. Nilai Log Loss setelah tuning sebesar 0.1587, lebih rendah dibandingkan hasil baseline sebelum tuning sebesar 0.1763.
 
-**Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+Hasil testing:
 
-#### 7.2.2 Model 2 (Advanced/ML)
+Hasil evaluasi Multinomial Naive Bayes pada test set belum tersedia pada bahan eksperimen yang digunakan untuk menyusun laporan ini. Oleh karena itu, nilai Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix testing tidak dicantumkan agar tidak menggunakan angka perkiraan.
+7.2.2 Model 2 — Support Vector Machine (SVM)
+Hasil evaluasi SVM yang tersedia pada laporan eksperimen merupakan hasil validation. Model yang dilaporkan pada hasil tuning memperoleh Accuracy sebesar 0.9506 dan Macro F1-Score sebesar 0.9450.
 
-**Metrik:**
-```
-- Accuracy: 0.85
-- Precision: 0.84
-- Recall: 0.86
-- F1-Score: 0.85
-```
+Hasil validation:
+Metrik	Nilai
+Accuracy	0.9506
+Precision Hoaks	0.8985
+Recall Hoaks	0.9587
+F1-Score Hoaks	0.9276
+Macro F1-Score	0.9450
+Weighted F1-Score	0.9509
 
-**Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
 
-**Feature Importance (jika applicable):**  
-[Insert plot feature importance untuk tree-based models]
+Hasil tersebut menunjukkan bahwa model memiliki Recall Hoaks sebesar 0.9587. Artinya, model berhasil mengenali sebagian besar data Hoaks pada validation set. Namun, Precision Hoaks sebesar 0.8985 menunjukkan bahwa masih terdapat judul berita valid yang diprediksi sebagai Hoaks.
 
-#### 7.2.3 Model 3 (Deep Learning)
+Hasil testing:
 
-**Metrik:**
-```
-- Accuracy: 0.89
-- Precision: 0.88
-- Recall: 0.90
-- F1-Score: 0.89
-```
+Hasil evaluasi SVM pada test set belum tersedia pada bahan eksperimen yang digunakan dalam laporan ini. Hasil validation di atas tidak dapat dianggap sebagai hasil testing.
 
-**Confusion Matrix / Visualization:**  
-[Insert gambar jika ada]
+Catatan konfigurasi:
 
-**Training History:**  
-[Sudah diinsert di Section 6.3.6]
+Bagian implementasi sebelumnya menyebut LinearSVC, sedangkan hasil tuning mencantumkan penggunaan kernel rbf. Kedua konfigurasi tersebut berbeda. LinearSVC merupakan model linear dan tidak menggunakan parameter kernel. Sebelum laporan final dikumpulkan, konfigurasi yang benar perlu disamakan dengan kode notebook yang benar-benar dijalankan.
+7.2.3 Model 3 — Deep Learning BiLSTM
+Model BiLSTM dievaluasi menggunakan test set yang dilaporkan berjumlah 4.692 sampel. Evaluasi dilakukan menggunakan model final dengan konfigurasi learning rate 0.0001, batch size 32, dan bobot terbaik yang disimpan melalui ModelCheckpoint.
 
-**Test Set Predictions:**  
-[Tampilkan minimal 5 contoh prediksi benar dan salah]
+Hasil evaluasi testing:
+Metrik	Nilai
+Test Loss	0.1513
+Accuracy	0.9544
+Precision Hoaks	0.9272
+Recall Hoaks	0.9356
+F1-Score Hoaks	0.9314
+Macro F1-Score	0.9486
+Weighted F1-Score	0.9544
 
-### 7.3 Perbandingan Ketiga Model
 
-**Tabel Perbandingan:**
+Hasil tersebut menunjukkan bahwa model memperoleh Accuracy sebesar 0.9544. Pada kelas Hoaks, model menghasilkan Precision sebesar 0.9272, Recall sebesar 0.9356, dan F1-Score sebesar 0.9314.
 
-| Model | Accuracy | Precision | Recall | F1-Score | Training Time | Inference Time |
-|-------|----------|-----------|--------|----------|---------------|----------------|
-| Baseline (Model 1) | 0.75 | 0.73 | 0.76 | 0.74 | 2s | 0.01s |
-| Advanced (Model 2) | 0.85 | 0.84 | 0.86 | 0.85 | 30s | 0.05s |
-| Deep Learning (Model 3) | 0.89 | 0.88 | 0.90 | 0.89 | 15min | 0.1s |
+Classification Report:
+Kelas	Precision	Recall	F1-Score	Support
+Non-Hoaks (0)	0.9680	0.9637	0.9658	3.140
+Hoaks (1)	0.9272	0.9356	0.9314	1.552
+Macro Average	0.9476	0.9496	0.9486	4.692
+Weighted Average	0.9545	0.9544	0.9544	4.692
 
-**Visualisasi Perbandingan:**  
-[Insert bar chart atau plot perbandingan metrik]
 
-### 7.4 Analisis Hasil
+Confusion Matrix:
+Aktual / Prediksi	Prediksi Non-Hoaks	Prediksi Hoaks
+Aktual Non-Hoaks	3.026	114
+Aktual Hoaks	100	1.452
 
-**Interpretasi:**
 
-1. **Model Terbaik:**  
-   [Sebutkan model mana yang terbaik dan mengapa]
+Berdasarkan confusion matrix, model berhasil memprediksi 3.026 berita Non-Hoaks dan 1.452 berita Hoaks dengan benar. Terdapat 114 berita Non-Hoaks yang salah diprediksi sebagai Hoaks dan 100 berita Hoaks yang salah diprediksi sebagai Non-Hoaks.
 
-2. **Perbandingan dengan Baseline:**  
-   [Jelaskan peningkatan performa dari baseline ke model lainnya]
+Dengan demikian, model menghasilkan 4.478 prediksi benar dari 4.692 sampel testing. Jumlah kesalahan klasifikasi adalah 214 sampel.
 
-3. **Trade-off:**  
-   [Jelaskan trade-off antara performa vs kompleksitas vs waktu training]
+Catatan jumlah data testing:
 
-4. **Error Analysis:**  
-   [Jelaskan jenis kesalahan yang sering terjadi, kasus yang sulit diprediksi]
+Notebook Data Preparation menghasilkan 4.693 data testing, sedangkan ringkasan evaluasi BiLSTM mencatat 4.692 sampel. Perbedaan satu sampel ini perlu diperiksa dengan mencocokkan file test_processed.csv yang digunakan saat training dan evaluasi BiLSTM. Nilai metrik dan confusion matrix di atas mengikuti hasil evaluasi BiLSTM yang tercatat, bukan hasil penghitungan ulang.
+7.3 Perbandingan Ketiga Model
+Perbandingan berikut menggunakan hasil validation yang tersedia pada laporan eksperimen. Hasil testing ketiga model belum seluruhnya tersedia, sehingga tabel ini merupakan perbandingan sementara dan bukan perbandingan final berdasarkan test set.
+Model	Accuracy Validation	Precision Hoaks	Recall Hoaks	F1-Score Hoaks	Macro F1-Score
+Multinomial Naive Bayes (tuned)	0.9427	Belum dilaporkan setelah tuning	Belum dilaporkan setelah tuning	Belum dilaporkan setelah tuning	0.9357
+SVM (hasil tuning)	0.9506	0.8985	0.9587	0.9276	0.9450
+BiLSTM (Exp-5)	0.9589	0.9233	0.9549	0.9388	Belum dilaporkan untuk eksperimen ini
 
-5. **Overfitting/Underfitting & Generalization Gap:**  
-   [Bandingkan performa train vs validation vs test; analisis apakah model overfitting atau underfitting]
 
-6. **Kesesuaian Inductive Bias:**  
-   [Apakah asumsi tiap model (Bab 6.x.2) terbukti sesuai dengan data? Jelaskan dengan bukti hasil]
+Analisis perbandingan:
+1. Multinomial Naive Bayes menghasilkan Accuracy validation sebesar 0.9427 dan Macro F1-Score sebesar 0.9357. Model ini digunakan sebagai baseline karena sederhana dan memiliki waktu training baseline yang relatif singkat. Setelah tuning, peningkatan F1 Macro validation hanya sebesar 0.0001 dibandingkan baseline awal.
+2. SVM menghasilkan Accuracy validation sebesar 0.9506 dan Macro F1-Score sebesar 0.9450. Recall kelas Hoaks sebesar 0.9587 menjadi nilai yang menonjol, meskipun Precision Hoaks masih sebesar 0.8985.
+3. BiLSTM pada eksperimen Exp-5 menghasilkan Accuracy validation sebesar 0.9589 dan F1-Score Hoaks sebesar 0.9388. Nilai tersebut merupakan nilai terbaik untuk F1-Score Hoaks di antara sembilan eksperimen BiLSTM.
+Berdasarkan metrik validation yang tersedia, BiLSTM Exp-5 memperoleh Accuracy tertinggi dibandingkan angka validation MNB dan SVM yang tercatat. BiLSTM juga menghasilkan F1-Score Hoaks sebesar 0.9388, lebih tinggi daripada F1-Score Hoaks SVM sebesar 0.9276. Namun, Macro F1-Score validation BiLSTM pada eksperimen tersebut belum tersedia, sehingga perbandingan Macro F1 ketiga model belum dapat dilakukan secara lengkap.
 
-### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
+Perbandingan waktu komputasi:
+Model / Proses	Waktu yang Tercatat	Keterangan
+Multinomial Naive Bayes	0.0077 detik	Waktu training baseline yang tercatat; bukan waktu Grid Search.
+Tuning Multinomial Naive Bayes	87.83 detik	Waktu Grid Search 5-Fold.
+SVM	Belum tersedia	Waktu training dan inference tidak tercantum pada hasil yang tersedia.
+BiLSTM final	64.82 detik	Waktu training model final.
+Eksperimen BiLSTM Exp-5	89.15 detik	Waktu eksperimen pada tabel optimasi.
+
+
+Waktu dari proses yang berbeda tidak sepenuhnya setara. Sebagai contoh, waktu Grid Search mencakup proses fitting berulang, sedangkan waktu training final hanya mencakup pelatihan model. Oleh karena itu, waktu tersebut tidak digunakan sebagai satu-satunya dasar untuk menentukan model terbaik.
+
+Kesimpulan sementara perbandingan:
+
+BiLSTM menunjukkan hasil validation yang paling tinggi pada Accuracy dan F1-Score Hoaks di antara metrik yang tersedia. Namun, penetapan model terbaik secara final masih memerlukan evaluasi MNB dan SVM pada test set yang sama, serta pemeriksaan kesamaan data testing dan konfigurasi SVM.
+7.4 Analisis Hasil
+1. Model dengan Hasil Validation Terbaik
+Berdasarkan hasil validation yang tersedia, BiLSTM pada eksperimen Exp-5 memperoleh Accuracy sebesar 0.9589 dan F1-Score Hoaks sebesar 0.9388. Hasil ini menunjukkan performa validation yang baik untuk mengenali judul berita Hoaks.
 
-Jelaskan minimal **satu** iterasi perbaikan berdasarkan hasil evaluasi:
+Meskipun demikian, model terbaik secara keseluruhan belum dapat ditetapkan secara mutlak karena hasil test set untuk Multinomial Naive Bayes dan SVM belum tersedia. Perbandingan akhir perlu dilakukan dengan menguji ketiga model pada test set yang sama.
+2. Perbandingan dengan Baseline
+Multinomial Naive Bayes memberikan hasil awal sebagai model pembanding dengan F1 Macro validation sebesar 0.9356 sebelum tuning. Setelah tuning, F1 Macro validation meningkat menjadi 0.9357. Peningkatan tersebut sangat kecil, yaitu 0.0001.
 
-| Temuan dari Evaluasi [P] | Tahap yang Diperbaiki | Tindakan | Dampak pada Metrik |
-|--------------------------|-----------------------|----------|--------------------|
-| [misal: recall kelas minoritas rendah] | [L] data | [misal: class weight / SMOTE] | [ ... ] |
-| [misal: gap train-val besar] | [O] optimasi | [misal: tambah dropout, early stopping] | [ ... ] |
-| [misal: model terlalu sederhana] | [M] desain | [misal: tambah layer / ganti arsitektur] | [ ... ] |
+SVM memperoleh Macro F1 validation sebesar 0.9450, sedangkan BiLSTM Exp-5 memperoleh F1-Score Hoaks sebesar 0.9388. Karena metrik yang dilaporkan tidak seluruhnya sama, perbandingan ini perlu dibaca sesuai jenis metriknya dan tidak dijadikan peringkat mutlak.
+3. Trade-off Performa, Kompleksitas, dan Waktu Training
+Multinomial Naive Bayes memiliki struktur yang sederhana dan waktu training baseline yang singkat. Model ini sesuai digunakan sebagai baseline, tetapi pendekatan probabilistiknya memiliki asumsi independensi fitur.
 
----
+SVM dapat menghasilkan batas pemisah yang baik pada representasi TF-IDF dan memperoleh Macro F1 validation sebesar 0.9450. Namun, pengaturan regularisasi perlu diperhatikan. Pada pengujian nilai C, konfigurasi C=10 menghasilkan performa validation lebih tinggi, tetapi juga menunjukkan selisih yang besar antara training dan validation.
 
-## 8. CONCLUSION
+BiLSTM dapat mempelajari urutan kata melalui arsitektur recurrent dan pemrosesan dua arah. Model ini memiliki jumlah parameter sebanyak 1.024.471 dan membutuhkan proses training yang lebih kompleks dibandingkan baseline Naive Bayes. Penggunaan EarlyStopping dan ModelCheckpoint membantu menghentikan training ketika validation loss tidak lagi membaik serta mempertahankan bobot terbaik.
+4. Error Analysis
+Berdasarkan confusion matrix BiLSTM pada test set, terdapat dua jenis kesalahan klasifikasi:
+Jenis Kesalahan	Jumlah	Penjelasan
+False Positive	114	Berita Non-Hoaks diprediksi sebagai Hoaks.
+False Negative	100	Berita Hoaks diprediksi sebagai Non-Hoaks.
+Total Kesalahan	214	Seluruh prediksi yang tidak sesuai label aktual.
 
-### 8.1 Kesimpulan Utama
 
-**Model Terbaik:**  
-[Sebutkan model terbaik berdasarkan evaluasi]
+False Positive dapat menyebabkan berita valid dianggap sebagai Hoaks. Sementara itu, False Negative dapat menyebabkan berita Hoaks dianggap sebagai berita valid. Kedua jenis kesalahan tersebut perlu diperhatikan karena keluaran model digunakan sebagai alat bantu penyaringan awal informasi.
 
-**Alasan:**  
-[Jelaskan mengapa model tersebut lebih unggul]
+Kesalahan klasifikasi dapat dipengaruhi oleh kemiripan kosakata, judul yang singkat, konteks yang tidak lengkap pada judul, variasi gaya penulisan, serta kemungkinan ketidaksesuaian label dataset. Karena model hanya menggunakan judul, informasi dari isi artikel dan konteks sumber berita tidak dipertimbangkan secara langsung.
+5. Overfitting, Underfitting, dan Generalization Gap
+Multinomial Naive Bayes:
 
-**Pencapaian Goals:**  
-[Apakah goals di Section 3.3 tercapai? Jelaskan]
-
-### 8.2 Key Insights
-
-**Insight dari Data:**
-- [Insight 1]
-- [Insight 2]
-- [Insight 3]
-
-**Insight dari Modeling:**
-- [Insight 1]
-- [Insight 2]
-
-### 8.3 Ringkasan per Tahap Lifecycle
-
-| Tahap | Keputusan Kunci | Pelajaran |
-|-------|-----------------|-----------|
-| **L** – Learning Problem | [ ... ] | [ ... ] |
-| **M** – Model Design | [ ... ] | [ ... ] |
-| **O** – Optimization | [ ... ] | [ ... ] |
-| **P** – Predict & Evaluate | [ ... ] | [ ... ] |
-
-### 8.4 Kontribusi Proyek
-
-**Manfaat praktis:**  
-[Jelaskan bagaimana proyek ini dapat digunakan di dunia nyata]
-
-**Kontribusi terhadap SDGs:**  
-[Jelaskan secara jujur dan terukur bagaimana hasil proyek mendukung target SDG yang dipilih (Bab 2.2), serta keterbatasan kontribusinya]
-
-**Pembelajaran yang didapat:**  
-[Jelaskan apa yang Anda pelajari dari proyek ini]
-
----
-
-## 9. FUTURE WORK (Opsional)
-
-Saran pengembangan untuk proyek selanjutnya:
-** Centang Sesuai dengan saran anda **
-
-**Data:**
-- [ ] Mengumpulkan lebih banyak data
-- [ ] Menambah variasi data
-- [ ] Feature engineering lebih lanjut
-
-**Model:**
-- [ ] Mencoba arsitektur DL yang lebih kompleks
-- [ ] Hyperparameter tuning lebih ekstensif
-- [ ] Ensemble methods (combining models)
-- [ ] Transfer learning dengan model yang lebih besar
-
-**Deployment:**
-- [ ] Membuat API (Flask/FastAPI)
-- [ ] Membuat web application (Streamlit/Gradio)
-- [ ] Containerization dengan Docker
-- [ ] Deploy ke cloud (Heroku, GCP, AWS)
-
-**Optimization:**
-- [ ] Model compression (pruning, quantization)
-- [ ] Improving inference speed
-- [ ] Reducing model size
-
----
-
-## 10. REPRODUCIBILITY (WAJIB)
-
-### 10.1 GitHub Repository
-
-**Link Repository:** [URL GitHub Anda]
-
-**Repository harus berisi:**
-- ✅ Notebook Jupyter/Colab dengan hasil running
-- ✅ Script Python (jika ada)
-- ✅ requirements.txt atau environment.yml
-- ✅ README.md yang informatif
-- ✅ Folder structure yang terorganisir
-- ✅ .gitignore (jangan upload dataset besar)
-
-**Saran struktur folder (mengikuti lifecycle):**
-```
-project/
-├── data/                 # [L] dataset (jangan upload jika besar)
+Setelah tuning, F1 Macro training sebesar 0.9678 dan F1 Macro validation sebesar 0.9357, sehingga generalization gap sebesar 0.0321. Nilai ini menunjukkan adanya perbedaan performa training dan validation, tetapi belum melewati ambang pemeriksaan awal 0.05 yang digunakan pada eksperimen.
+
+SVM:
+
+Pada pengujian regularisasi, konfigurasi C=10 memperoleh Train F1 sebesar 0.9999 dan Validation F1 sebesar 0.9276. Selisih tersebut menunjukkan indikasi overfitting karena model memiliki performa hampir sempurna pada data training, tetapi lebih rendah pada data validation.
+
+BiLSTM:
+
+Training loss terus menurun selama tujuh epoch. Validation loss mencapai nilai terbaik sebesar 0.1453 pada epoch ke-4, kemudian meningkat sampai 0.1506 pada epoch ke-7. Kondisi tersebut menunjukkan indikasi overfitting ringan setelah epoch ke-4. EarlyStopping dan ModelCheckpoint digunakan untuk mempertahankan bobot terbaik berdasarkan validation loss.
+6. Kesesuaian Inductive Bias
+Multinomial Naive Bayes menggunakan asumsi bahwa fitur kata bersifat independen secara kondisional terhadap kelas. Asumsi tersebut membuat model sederhana dan cepat, tetapi tidak secara langsung menangkap konteks maupun urutan kata.
+
+SVM berfokus pada pembentukan batas pemisah antar kelas. Pendekatan ini sesuai untuk representasi TF-IDF yang memiliki banyak fitur, tetapi performanya bergantung pada konfigurasi regularisasi dan jenis kernel.
+
+BiLSTM memiliki inductive bias yang sesuai untuk data sekuensial karena memproses urutan token dan hubungan konteks dari dua arah. Hasil eksperimen menunjukkan performa yang baik, tetapi belum dapat disimpulkan bahwa BiLSTM memahami kebenaran berita secara menyeluruh karena input hanya berupa judul dan dataset memiliki potensi source bias.
+7. Keterbatasan Evaluasi
+Beberapa keterbatasan yang perlu diperhatikan adalah:
+1. Hasil testing MNB dan SVM belum tersedia sehingga perbandingan final ketiga model belum lengkap.
+2. Jumlah test set pada notebook Data Preparation adalah 4.693, sedangkan hasil evaluasi BiLSTM mencatat 4.692 sampel.
+3. Dataset memiliki keterkaitan yang kuat antara sumber berita dan label. Semua berita valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan berita Hoaks berasal dari TurnBackHoax.
+4. Model hanya menggunakan judul berita, sehingga tidak membaca isi artikel, bukti pendukung, maupun konteks informasi secara lengkap.
+5. Label dataset belum dapat dianggap sempurna dan tetap memiliki potensi kesalahan atau ketidaksesuaian.
+Dengan keterbatasan tersebut, hasil evaluasi hanya menunjukkan kemampuan model pada dataset yang digunakan. Hasil ini belum cukup untuk menyatakan bahwa model dapat memverifikasi kebenaran seluruh berita dari berbagai sumber.
+7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
+Hasil evaluasi digunakan sebagai dasar untuk menentukan perbaikan pada tahap Learning Problem, Model Design, dan Optimization.
+Temuan dari Evaluasi [P]	Tahap yang Diperbaiki	Tindakan	Dampak / Status
+Distribusi kelas tidak seimbang, yaitu Valid lebih banyak daripada Hoaks.	[L] Data	Melakukan undersampling pada data training.	Jumlah training berubah dari 21.897 menjadi 14.478 dengan masing-masing kelas berjumlah 7.239. Dampak khusus terhadap kenaikan metrik belum diuji secara terpisah.
+Ditemukan penanda kategori pada awal judul yang dapat menjadi petunjuk label.	[L] Data Preparation	Menghapus penanda kategori menggunakan Regex dan melakukan lowercasing sebelum pemodelan.	Mengurangi petunjuk eksplisit dari penanda kategori. Pengaruh kuantitatifnya belum diukur melalui eksperimen ablation.
+BiLSTM menunjukkan validation loss terbaik pada epoch ke-4 dan meningkat setelahnya.	[O] Optimization	Menggunakan EarlyStopping dan ModelCheckpoint dengan monitor val_loss.	Bobot terbaik dari epoch ke-4 dipertahankan dengan validation loss 0.1453.
+Learning rate memengaruhi performa BiLSTM.	[O] Optimization	Membandingkan sembilan kombinasi learning rate, batch size, dropout, dan unit BiLSTM.	Exp-5 dipilih dengan learning rate 0.0001, Accuracy validation 0.9589, dan F1-Score Hoaks 0.9388.
+Terdapat keterkaitan kuat antara sumber berita dan label.	[L] Data	Merencanakan pengumpulan data dengan sumber yang lebih beragam pada setiap kelas dan evaluasi berdasarkan pemisahan sumber.	Belum diuji pada eksperimen saat ini; perlu dilakukan pada pengembangan berikutnya.
+
+
+Iterasi yang telah dilakukan terutama berfokus pada penanganan ketidakseimbangan kelas dan optimasi BiLSTM. Sementara itu, perbaikan terkait source bias memerlukan penambahan dataset dan pengujian lanjutan.
+8. CONCLUSION
+8.1 Kesimpulan Utama
+Proyek ini mengembangkan pendekatan klasifikasi judul berita berbahasa Indonesia ke dalam dua kategori, yaitu Valid/Non-Hoaks (0) dan Hoaks (1), menggunakan pendekatan Machine Learning dan Deep Learning.
+
+Dataset awal terdiri dari 31.353 baris yang berasal dari empat sumber, yaitu CNN Indonesia, Kompas, Tempo, dan TurnBackHoax. Setelah penanganan missing values dan penghapusan duplikat, jumlah data menjadi 31.282 baris. Fitur yang digunakan untuk pemodelan adalah judul berita (Title), sedangkan target klasifikasi adalah hoax.
+
+Data dibagi menjadi training, validation, dan testing dengan perbandingan 70:15:15. Pada data training diterapkan undersampling sehingga jumlah data menjadi 14.478 dengan distribusi seimbang, yaitu 7.239 data Valid dan 7.239 data Hoaks.
+
+Tiga pendekatan model yang dibahas dalam proyek ini adalah Multinomial Naive Bayes sebagai baseline, Support Vector Machine sebagai model Machine Learning lanjutan, dan BiLSTM sebagai model Deep Learning. Hasil validation yang tersedia menunjukkan bahwa Multinomial Naive Bayes memperoleh Accuracy 0.9427 setelah tuning, SVM memperoleh Accuracy 0.9506, dan BiLSTM Exp-5 memperoleh Accuracy 0.9589 serta F1-Score Hoaks 0.9388.
+
+Pada evaluasi testing BiLSTM, model memperoleh Accuracy 0.9544, Precision Hoaks 0.9272, Recall Hoaks 0.9356, dan F1-Score Hoaks 0.9314. Model berhasil mengklasifikasikan 4.478 dari 4.692 data testing dengan benar.
+
+Berdasarkan hasil tersebut, BiLSTM menunjukkan performa yang baik pada dataset pengujian yang digunakan. Namun, model belum dapat dinyatakan sebagai model terbaik secara final dibandingkan MNB dan SVM karena hasil testing kedua model tersebut belum tersedia.
+
+Model dengan hasil validation paling menjanjikan berdasarkan angka yang tersedia adalah BiLSTM pada eksperimen Exp-5. Penetapan model terbaik secara final tetap memerlukan evaluasi ketiga model menggunakan test set yang sama dan konfigurasi eksperimen yang telah diverifikasi.
+8.2 Key Insights
+Insight dari Data:
+1. Dataset terdiri dari 31.353 judul berita awal dan menjadi 31.282 data setelah proses cleaning.
+2. Distribusi label tidak seimbang. Kelas Valid berjumlah 20.940 data (66,94%), sedangkan kelas Hoaks berjumlah 10.342 data (33,06%).
+3. Seluruh data Valid berasal dari CNN Indonesia, Kompas, dan Tempo, sedangkan seluruh data Hoaks berasal dari TurnBackHoax. Kondisi ini menimbulkan potensi source bias yang perlu diperhatikan.
+4. Penghapusan penanda kategori dan pemeriksaan duplikat diperlukan agar model tidak terlalu mengandalkan petunjuk eksplisit pada judul.
+Insight dari Modeling:
+1. Multinomial Naive Bayes dapat digunakan sebagai baseline yang sederhana dan cepat untuk klasifikasi teks berbasis TF-IDF.
+2. SVM memperoleh Macro F1 validation sebesar 0.9450, tetapi pengujian regularisasi menunjukkan indikasi overfitting pada konfigurasi C=10.
+3. BiLSTM mampu memanfaatkan urutan kata dan memperoleh Accuracy testing 0.9544 serta F1-Score Hoaks 0.9314.
+4. Penggunaan EarlyStopping dan ModelCheckpoint membantu mempertahankan bobot BiLSTM dengan validation loss terbaik pada epoch ke-4.
+5. Performa model yang tinggi pada dataset belum menjamin kemampuan memverifikasi kebenaran berita dari sumber yang berbeda, terutama karena adanya potensi source bias dan keterbatasan input berupa judul saja.
+8.3 Ringkasan per Tahap Lifecycle
+Tahap	Keputusan Kunci	Pelajaran
+L – Learning Problem	Menetapkan klasifikasi biner judul berita dengan target Valid (0) dan Hoaks (1), serta memilih SDG 16 Target 16.10.	Rumusan target, kualitas label, dan keragaman sumber data sangat memengaruhi hasil pembelajaran.
+M – Model Design	Menggunakan Multinomial Naive Bayes, SVM, dan BiLSTM dengan karakteristik berbeda.	Model baseline membantu memberi pembanding, sedangkan model lanjutan perlu disesuaikan dengan karakteristik data teks.
+O – Optimization	Menerapkan undersampling pada data training, tuning parameter, serta EarlyStopping pada BiLSTM.	Optimasi harus dilakukan dengan data training dan validation tanpa menggunakan test set untuk memilih konfigurasi.
+P – Predict & Evaluate	Menggunakan Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix.	Evaluasi tidak cukup hanya menggunakan Accuracy. Kesalahan klasifikasi dan potensi bias dataset juga harus dianalisis.
+
+
+8.4 Kontribusi Proyek
+Manfaat praktis:
+
+Proyek ini menghasilkan model klasifikasi awal yang dapat membantu melakukan penyaringan judul berita berbahasa Indonesia berdasarkan pola yang dipelajari dari dataset. Model dapat menjadi salah satu alat bantu untuk meningkatkan kewaspadaan pengguna ketika menerima informasi digital.
+
+Model tidak dimaksudkan sebagai alat penentu kebenaran berita secara otomatis. Pengguna tetap perlu membaca isi berita, memeriksa sumber, membandingkan informasi dengan sumber terpercaya, dan melakukan verifikasi lebih lanjut.
+
+Kontribusi terhadap SDGs:
+
+Proyek ini berkaitan dengan SDG 16, khususnya Target 16.10, yaitu menjamin akses publik terhadap informasi serta melindungi kebebasan fundamental. Kontribusi proyek berada pada pengembangan prototipe klasifikasi awal yang dapat membantu pengguna mengenali judul yang memiliki pola terkait berita Hoaks.
+
+Kontribusi tersebut masih bersifat terbatas karena model hanya menggunakan judul berita dan dataset memiliki potensi source bias. Oleh karena itu, proyek belum dapat diklaim menyelesaikan masalah penyebaran hoaks atau menjamin akses publik terhadap informasi yang benar.
+
+Pembelajaran yang didapat:
+
+Melalui proyek ini, mahasiswa mempelajari proses Machine Learning Lifecycle mulai dari perumusan masalah, pemahaman data, preprocessing teks, pembagian data, penyeimbangan kelas, perancangan model, optimasi hyperparameter, hingga evaluasi. Proyek ini juga menunjukkan pentingnya pemeriksaan kualitas label, pencegahan data leakage, penggunaan metrik yang sesuai, serta analisis keterbatasan dataset sebelum menarik kesimpulan.
+9. FUTURE WORK
+Pengembangan selanjutnya diperlukan untuk meningkatkan kualitas data, kemampuan generalisasi model, serta kesiapan sistem apabila akan digunakan oleh pengguna.
+
+Data:
+- [ ] Mengumpulkan lebih banyak data dari sumber yang beragam.
+- [ ] Menambah variasi judul berita Valid dan Hoaks dari setiap sumber agar label tidak hanya berkaitan dengan satu penerbit.
+- [ ] Melakukan pemeriksaan label dan validasi manual terhadap sampel data, terutama data dengan penanda kategori yang tidak selaras dengan label.
+- [ ] Melakukan pengujian berdasarkan pemisahan sumber berita (source-based split) untuk menguji kemampuan generalisasi model.
+- [ ] Menggunakan isi artikel selain judul sebagai fitur tambahan setelah kualitas dan kelengkapan teks diperiksa.
+Model:
+- [ ] Menyelesaikan evaluasi test set untuk Multinomial Naive Bayes dan SVM.
+- [ ] Memverifikasi konfigurasi SVM yang benar, terutama perbedaan LinearSVC dan SVC(kernel='rbf').
+- [ ] Melakukan tuning hyperparameter secara lebih luas dengan skema validasi yang konsisten.
+- [ ] Mencoba model Transformer bahasa Indonesia, misalnya IndoBERT, sebagai eksperimen lanjutan.
+- [ ] Melakukan analisis ablation untuk mengukur pengaruh stopword removal, stemming, balancing, dan penghapusan penanda kategori.
+- [ ] Menguji model dengan data dari sumber berita yang tidak digunakan pada proses training.
+Deployment:
+- [ ] Membuat API menggunakan Flask atau FastAPI.
+- [ ] Membuat antarmuka web sederhana menggunakan Streamlit atau Gradio.
+- [ ] Menambahkan penjelasan bahwa prediksi model merupakan indikasi awal, bukan keputusan verifikasi fakta.
+- [ ] Melakukan pengujian penggunaan dan evaluasi hasil prediksi sebelum sistem dipublikasikan.
+Optimization:
+- [ ] Mengukur waktu inference dan kebutuhan memori setiap model secara konsisten.
+- [ ] Mempelajari model compression seperti quantization apabila dibutuhkan untuk deployment.
+- [ ] Mengoptimalkan preprocessing dan proses prediksi agar lebih efisien.
+10. REPRODUCIBILITY (WAJIB)
+Reproducibility bertujuan agar proses eksperimen dapat dijalankan kembali oleh anggota kelompok atau pihak lain dengan tahapan dan konfigurasi yang terdokumentasi.
+10.1 GitHub Repository
+Link Repository:
+
+https://github.com/suqyarohmatin/indonesian-hoax-news-classification
+
+Repository proyek digunakan untuk menyimpan notebook, kode pemrosesan data, dokumentasi, dan hasil eksperimen.
+
+Komponen yang perlu tersedia di repository:
+- [x] Notebook Data Preparation (02_Data_Preparation.ipynb).
+- [ ] Notebook eksperimen Multinomial Naive Bayes dan hasil tuning.
+- [ ] Notebook eksperimen SVM dan hasil tuning.
+- [ ] Notebook eksperimen BiLSTM dan evaluasi.
+- [ ] File requirements.txt yang berisi versi library aktual.
+- [ ] README.md berisi penjelasan proyek dan cara menjalankan notebook.
+- [ ] Folder dokumentasi visualisasi dan hasil eksperimen.
+- [ ] File .gitignore untuk mengecualikan file sementara, environment, dan dataset besar yang tidak perlu diunggah.
+Saran struktur folder repository:
+indonesian-hoax-news-classification/
+├── data/
+│   └── README.md                 # Keterangan sumber dan cara memperoleh dataset
 ├── notebooks/
-│   ├── 01_learning_problem_eda.ipynb      # [L]
-│   ├── 02_data_preparation.ipynb          # [L]
-│   ├── 03_model_design_baseline_ml.ipynb  # [M]
-│   ├── 04_deep_learning_optimization.ipynb# [M+O]
-│   └── 05_evaluation_comparison.ipynb     # [P]
-├── src/                  # script modular
-├── models/               # model tersimpan
-├── reports/figures/
+│   ├── 01_learning_problem_eda.ipynb
+│   ├── 02_Data_Preparation.ipynb
+│   ├── 03_model_baseline_mnb.ipynb
+│   ├── 04_model_svm.ipynb
+│   ├── 05_model_bilstm.ipynb
+│   └── 06_evaluation_comparison.ipynb
+├── models/
+│   └── README.md                 # Keterangan model yang disimpan
+├── Docs/
+│   └── images/
+│       ├── eda-distribusi-label.png
+│       ├── eda-panjang-judul.png
+│       └── eda-sumber-label.png
+├── results/
+│   ├── metrics/
+│   └── figures/
 ├── requirements.txt
+├── .gitignore
 └── README.md
-```
+Struktur di atas merupakan rekomendasi penataan repository. Nama dan lokasi file perlu disesuaikan dengan file yang benar-benar tersedia di GitHub.
+10.2 Environment & Dependencies
+Bahasa pemrograman: Python.
 
-### 10.2 Environment & Dependencies
+Library utama yang digunakan atau disebut dalam notebook proyek:
+Library	Kegunaan
+Pandas	Membaca, menggabungkan, dan mengolah dataset.
+NumPy	Operasi numerik.
+Scikit-learn	Data splitting, TF-IDF, model Machine Learning, tuning, dan evaluasi.
+Matplotlib	Visualisasi data dan hasil eksperimen.
+TensorFlow / Keras	Pembuatan dan pelatihan model BiLSTM.
+Sastrawi	Stopword removal dan stemming bahasa Indonesia.
+Joblib	Penyimpanan model atau pipeline Machine Learning.
+OpenPyXL	Membaca file Excel melalui Pandas.
 
-**Python Version:** [3.8 / 3.9 / 3.10 / 3.11]
 
-**Main Libraries & Versions:**
-```
-numpy==1.24.3
-pandas==2.0.3
-scikit-learn==1.3.0
-matplotlib==3.7.2
-seaborn==0.12.2
+Versi Python dan versi library yang tepat harus dicatat dari environment yang benar-benar digunakan. Jangan menggunakan nomor versi perkiraan.
 
-# Deep Learning Framework (pilih salah satu)
-tensorflow==2.14.0  # atau
-torch==2.1.0        # PyTorch
+Untuk membuat daftar dependency berdasarkan environment aktif, jalankan:
+python --version
+pip freeze > requirements.txt
+File requirements.txt yang dihasilkan perlu diperiksa agar hanya memuat dependency yang relevan dengan proyek.
+10.3 Reproducibility Checklist
+- [x] random_state=42 digunakan pada pembagian data dan proses undersampling.
+- [x] Data dibagi menjadi training, validation, dan testing.
+- [x] Undersampling hanya diterapkan pada data training.
+- [x] TF-IDF pada eksperimen Machine Learning perlu di-fit pada data training, kemudian digunakan untuk transformasi validation dan testing.
+- [x] Tokenizer BiLSTM di-fit hanya menggunakan data training.
+- [x] Validation dan testing tidak digunakan untuk membentuk vocabulary tokenizer.
+- [x] Hasil preprocessing diekspor ke file CSV.
+- [ ] Versi Python dan seluruh library dicatat dalam requirements.txt.
+- [ ] Seluruh notebook dijalankan ulang dari awal hingga akhir untuk memastikan hasil dapat direproduksi.
+- [ ] Test set MNB dan SVM dievaluasi menggunakan file testing yang sama dengan eksperimen pembanding.
+- [ ] Perbedaan jumlah data testing 4.693 dan 4.692 diperiksa dan didokumentasikan.
+- [ ] Konfigurasi SVM disamakan antara penjelasan laporan dan kode notebook.
+11. TIMELINE PENGERJAAN (6 MINGGU)
+Pengerjaan proyek dipetakan mengikuti Machine Learning Lifecycle L → M → O → P. Tabel berikut menunjukkan pembagian aktivitas dan hasil yang perlu diselesaikan selama enam minggu. Status pada kolom terakhir menggambarkan kondisi berdasarkan hasil dan dokumen yang tersedia saat laporan disusun.
+Minggu	Fokus Lifecycle	Aktivitas	Deliverable / Checkpoint	Status Berdasarkan Dokumen
+1	L – Learning Problem	Menentukan ide proyek yang berkaitan dengan SDG, memilih dataset, mencari referensi, dan merumuskan target, objective, serta data.	Formulir ide dan proposal singkat. Checkpoint 1.	Tersedia: judul proyek, SDG 16 Target 16.10, dataset, dan rumusan masalah.
+2	L – Data	Memahami dataset, melakukan EDA, cleaning, feature engineering, splitting, balancing, serta preprocessing teks.	Notebook Data Preparation dan repository GitHub.	Tersedia: notebook 02_Data_Preparation.ipynb dan hasil preprocessing.
+3	M – Model Design	Merancang dan menguji baseline Multinomial Naive Bayes serta model SVM. Menjelaskan hypothesis space dan inductive bias.	Hasil baseline dan advanced model pada validation set. Checkpoint 2.	Tersedia: hasil validation MNB dan SVM; hasil testing perlu dilengkapi.
+4	M → O	Melakukan tuning model Machine Learning serta merancang dan menjalankan model Deep Learning.	Model Deep Learning berjalan dari preprocessing sampai training.	Tersedia: eksperimen BiLSTM dan konfigurasi model final.
+5	O – Optimization	Membandingkan learning rate, batch size, dropout, dan jumlah unit BiLSTM. Menganalisis training history dan overfitting.	Tabel eksperimen dan model final. Checkpoint 3.	Tersedia: sembilan eksperimen BiLSTM, EarlyStopping, dan ModelCheckpoint.
+6	P – Predict & Evaluate	Mengevaluasi test set, membandingkan tiga model, melakukan error analysis, menyusun kesimpulan, dan finalisasi repository.	Laporan akhir, repository GitHub, video pembahasan, dan presentasi.	Sebagian selesai: evaluasi testing BiLSTM tersedia; testing MNB/SVM, verifikasi jumlah data, dan video masih perlu dilengkapi.
 
-# Additional libraries (sesuaikan)
-xgboost==1.7.6
-lightgbm==4.0.0
-opencv-python==4.8.0  # untuk computer vision
-nltk==3.8.1           # untuk NLP
-transformers==4.30.0  # untuk BERT, dll
-```
 
-### 10.3 Reproducibility Checklist
-- [ ] Random seed ditetapkan (misal 42) di semua library
-- [ ] Notebook dapat dijalankan ulang dari awal sampai akhir
-- [ ] Test set tidak dipakai saat training/tuning
-- [ ] Versi library tercatat
+Catatan: Timeline ini merupakan pemetaan aktivitas enam minggu berdasarkan kerangka tugas. Tanggal pelaksanaan dan bukti pengumpulan setiap checkpoint perlu disesuaikan dengan kegiatan kelompok yang sebenarnya.
+12. RUBRIK PENILAIAN (USULAN)
+Tabel berikut merupakan rubrik penilaian yang tercantum pada kerangka tugas. Bobot penilaian akhir mengikuti keputusan dosen pengampu.
+Komponen	Tahap	Bobot
+Orisinalitas ide mahasiswa dan keterkaitan dengan SDGs (Bab 2.2)	L	10%
+Problem formulation (target, objective, data), latar belakang, dan referensi	L	10%
+Data understanding dan data preparation tanpa data leakage	L	10%
+Model design: baseline dan advanced serta justifikasi hypothesis space/inductive bias	M	15%
+Model Deep Learning: arsitektur, training minimal 10 epoch, plot loss/metric	M + O	15%
+Optimization: tuning hyperparameter, regularisasi, dan perbandingan eksperimen	O	10%
+Evaluasi: metrik relevan, perbandingan tiga model, error analysis, dan iterasi lifecycle	P	20%
+Reproducibility: GitHub, README, requirements, dan struktur folder	–	5%
+Video pembahasan dan kualitas penulisan laporan	–	5%
+Total		100%
 
----
 
-## 11. TIMELINE PENGERJAAN (6 MINGGU)
+Bobot tersebut merupakan usulan pada template tugas dan bukan nilai yang telah diberikan kepada kelompok.
+LAMPIRAN A. SDGs SEBAGAI SUMBER IDE
+SDG yang dipilih dalam proyek:
 
-Pengerjaan mengikuti urutan lifecycle L → M → O → P dengan satu iterasi perbaikan. Rincian tugas per minggu ada di file panduan terpisah: **Panduan_Tahapan_6_Minggu.md**.
+SDG 16 – Perdamaian, Keadilan, dan Kelembagaan yang Tangguh (Peace, Justice, and Strong Institutions).
 
-| Minggu | Fokus Lifecycle | Aktivitas | Deliverable / Checkpoint |
-|--------|-----------------|-----------|--------------------------|
-| **1** | **L** – Learning Problem | Mahasiswa mengajukan ide sendiri selaras dengan satu SDG, pilih dataset, studi literatur, rumuskan problem statement, target, objective, data (Bab 1–3) | Formulir ide + proposal singkat 1–2 halaman; ide & dataset disetujui dosen. **Checkpoint 1** |
-| **2** | **L** – Data | Data understanding, EDA (opsional), cleaning, transformasi, splitting (Bab 4–5) | Notebook data preparation + repo GitHub dibuat |
-| **3** | **M** – Model Design | Rancang & latih Model 1 (baseline) dan Model 2 (advanced); jelaskan hypothesis space & inductive bias (Bab 6.1–6.2) | Hasil baseline & advanced pada validation set. **Checkpoint 2** |
-| **4** | **M → O** | Tuning Model 2; desain arsitektur Model 3 (deep learning) dan training pertama (Bab 6.2.4, 6.3.1–6.3.5) | Model DL berjalan end-to-end (training awal) |
-| **5** | **O** – Optimization | Optimasi Model 3: eksperimen learning rate/batch size/regularisasi, plot loss/metric, diagnosis konvergensi (Bab 6.3.4–6.3.7) | Model DL terlatih (≥10 epoch) + tabel eksperimen. **Checkpoint 3** |
-| **6** | **P** – Predict & Evaluate | Evaluasi test set, perbandingan 3 model, error analysis, iterasi perbaikan, kesimpulan, video, finalisasi repo (Bab 7–10) | Laporan final + GitHub + video + presentasi |
+Target yang relevan: Target 16.10, yaitu menjamin akses publik terhadap informasi serta melindungi kebebasan fundamental.
 
-**Catatan untuk dosen:**
-- Enam minggu memberi ruang tambahan untuk tahap Optimization, tempat mahasiswa biasanya paling banyak mengalami kendala (training deep learning, tuning, overfitting).
-- Tiga checkpoint (akhir minggu 1, 3, dan 5) membantu mendeteksi keterlambatan lebih awal.
+Proyek klasifikasi judul berita Hoaks dipilih karena penyebaran informasi yang salah dapat mengganggu kualitas informasi yang diterima masyarakat. Model yang dikembangkan diharapkan dapat menjadi alat bantu penyaringan awal, bukan pengganti proses pemeriksaan fakta.
 
----
+Referensi resmi SDGs:
 
-## 12. RUBRIK PENILAIAN (USULAN)
+Transforming our world: the 2030 Agenda for Sustainable Development
 
-| Komponen | Tahap | Bobot |
-|----------|-------|-------|
-| Orisinalitas ide mahasiswa & keterkaitan dengan SDGs (Bab 2.2) | L | 10% |
-| Problem formulation (target, objective, data), latar belakang & referensi | L | 10% |
-| Data understanding & data preparation (tanpa data leakage) | L | 10% |
-| Model design: baseline & advanced + justifikasi hypothesis space/inductive bias | M | 15% |
-| Model deep learning: arsitektur, training ≥10 epoch, plot loss/metric | M + O | 15% |
-| Optimization: tuning hyperparameter, regularisasi, perbandingan eksperimen | O | 10% |
-| Evaluasi: metrik relevan, perbandingan 3 model, error analysis, iterasi lifecycle | P | 20% |
-| Reproducibility: GitHub, README, requirements, struktur folder | – | 5% |
-| Video pembahasan & kualitas penulisan laporan | – | 5% |
-| **Total** | | **100%** |
+Daftar 17 Tujuan Pembangunan Berkelanjutan:
+SDG	Nama (Indonesia)	Contoh Arah Ide Machine Learning
+1	Tanpa Kemiskinan	Prediksi tingkat kemiskinan wilayah dari data sosial-ekonomi.
+2	Tanpa Kelaparan	Klasifikasi penyakit daun tanaman atau prediksi hasil panen.
+3	Kehidupan Sehat dan Sejahtera	Prediksi risiko penyakit dari data klinis.
+4	Pendidikan Berkualitas	Prediksi risiko putus studi atau analisis ulasan pembelajaran.
+5	Kesetaraan Gender	Deteksi ujaran kebencian atau bias gender pada teks.
+6	Air Bersih dan Sanitasi Layak	Prediksi kelayakan atau kualitas air minum.
+7	Energi Bersih dan Terjangkau	Prediksi konsumsi atau produksi energi.
+8	Pekerjaan Layak dan Pertumbuhan Ekonomi	Klasifikasi lowongan kerja atau prediksi pengangguran.
+9	Industri, Inovasi, dan Infrastruktur	Deteksi kerusakan jalan atau predictive maintenance.
+10	Berkurangnya Kesenjangan	Pengenalan bahasa isyarat atau analisis akses layanan publik.
+11	Kota dan Permukiman yang Berkelanjutan	Prediksi kualitas udara atau kepadatan lalu lintas.
+12	Konsumsi dan Produksi yang Bertanggung Jawab	Klasifikasi jenis sampah atau prediksi limbah makanan.
+13	Penanganan Perubahan Iklim	Prediksi curah hujan atau deteksi titik api.
+14	Ekosistem Lautan	Klasifikasi spesies ikan atau deteksi sampah laut.
+15	Ekosistem Daratan	Klasifikasi spesies flora/fauna atau deteksi deforestasi.
+16	Perdamaian, Keadilan, dan Kelembagaan yang Tangguh	Deteksi hoaks atau berita palsu dan deteksi fraud.
+17	Kemitraan untuk Mencapai Tujuan	Sistem rekomendasi kolaborasi atau analisis data terbuka pemerintah.
 
-> Bobot dapat disesuaikan dengan kebijakan mata kuliah.
 
----
+LAMPIRAN B. FORMULIR PENGAJUAN IDE
+Komponen	Isian Mahasiswa
+Nama / NIM	1. Rayyan Afif / 244311025; 2. Suqya Rohmatin / 244311028
+Judul ide	Klasifikasi Judul Berita Hoaks Berbahasa Indonesia Menggunakan Machine Learning dan Deep Learning.
+SDG dan target yang dipilih	SDG 16: Perdamaian, Keadilan, dan Kelembagaan yang Tangguh; Target 16.10 tentang akses publik terhadap informasi.
+Masalah nyata yang diangkat	Penyebaran berita hoaks melalui media digital dapat menyebabkan kesalahpahaman dan membuat masyarakat menerima informasi yang belum terverifikasi. Verifikasi manual membutuhkan waktu sehingga diperlukan alat bantu penyaringan awal.
+Tugas ML (Target dan jenis tugas)	Supervised Learning – Binary Text Classification. Target: label berita Valid/Non-Hoaks (0) atau Hoaks (1), berdasarkan judul berita.
+Objective dan metrik utama	Mengembangkan model yang dapat mengklasifikasikan judul berita. Metrik utama: Accuracy, Precision, Recall, F1-Score, Macro F1-Score, dan Confusion Matrix, dengan perhatian khusus pada kelas Hoaks.
+Dataset (sumber, URL, ukuran, jenis data)	Indonesian Fact and Hoax Political News dari Kaggle: https://www.kaggle.com/datasets/linkgish/indonesian-fact-and-hoax-political-news. Dataset awal berjumlah 31.353 baris dan 13 kolom hasil gabungan empat sumber. Setelah cleaning menjadi 31.282 baris. Data berupa teks judul berita dan metadata; fitur pemodelan adalah Title, target hoax.
+Rencana tiga model (baseline / advanced / deep learning)	1. Multinomial Naive Bayes sebagai baseline. 2. Support Vector Machine (SVM) sebagai advanced Machine Learning. 3. Bidirectional LSTM (BiLSTM) sebagai Deep Learning.
+Risiko dan pertimbangan etika	Potensi source bias karena sumber berita valid dan hoaks berbeda. Terdapat risiko False Positive dan False Negative. Prediksi tidak boleh dianggap sebagai keputusan final mengenai kebenaran berita. Pemeriksaan sumber dan verifikasi manual tetap diperlukan.
+Referensi awal	Jocelynne, C., Wijayakusuma, I. L., & Harini, L. P. I. (2025). Detection of Political Hoax News Using Fine-Tuning IndoBERT. Journal of Applied Informatics and Computing, 9(2), 354–360. https://doi.org/10.30871/jaic.v9i2.8989; Rachmawati, O. C. R., & Darmawan, Z. M. E. (2024). The Comparison of Deep Learning Models for Indonesian Political Hoax News Detection. CommIT Journal, 18(2), 123–135. https://doi.org/10.21512/commit.v18i2.10929
 
-## LAMPIRAN A. SDGs SEBAGAI SUMBER IDE
 
-Referensi resmi: [Transforming our world: the 2030 Agenda for Sustainable Development](https://sdgs.un.org/2030agenda)
+Kriteria persetujuan dosen:
+- [ ] Ide berasal dari mahasiswa dan telah dirumuskan sebagai proyek kelompok.
+- [ ] Selaras dengan SDG 16 dan Target 16.10.
+- [ ] Dapat dirumuskan sebagai masalah Machine Learning dengan target yang jelas.
+- [ ] Dataset tersedia dan memiliki label untuk supervised learning.
+- [ ] Rencana model mencakup baseline, advanced Machine Learning, dan Deep Learning.
+DAFTAR PUSTAKA
+Jocelynne, C., Wijayakusuma, I. L., & Harini, L. P. I. (2025). Detection of Political Hoax News Using Fine-Tuning IndoBERT. Journal of Applied Informatics and Computing, 9(2), 354–360. https://doi.org/10.30871/jaic.v9i2.8989
 
-**Aturan ide:**
-- Ide **harus berasal dari mahasiswa**, bukan dari daftar contoh di bawah. Contoh hanya inspirasi.
-- Pilih **satu** SDG utama dan sebutkan target (nomor target) yang relevan.
-- Masalah harus nyata, spesifik, dan dapat dirumuskan sebagai tugas ML (klasifikasi, regresi, forecasting, dll.).
-- Dataset harus tersedia (publik atau dikumpulkan sendiri secara etis) dan cukup untuk melatih tiga model, termasuk deep learning.
-- Disarankan setiap mahasiswa/kelompok memiliki ide yang berbeda; dosen memeriksa di Checkpoint 1.
+Kaggle. (n.d.). Indonesian Fact and Hoax Political News. https://www.kaggle.com/datasets/linkgish/indonesian-fact-and-hoax-political-news
 
-| SDG | Nama (Indonesia) | Contoh arah ide ML (inspirasi) |
-|-----|------------------|--------------------------------|
-| 1 | Tanpa Kemiskinan | Prediksi tingkat kemiskinan wilayah dari data sosial-ekonomi (tabular) |
-| 2 | Tanpa Kelaparan | Klasifikasi penyakit daun tanaman (image); prediksi hasil panen (tabular) |
-| 3 | Kehidupan Sehat dan Sejahtera | Deteksi penyakit dari data klinis atau citra medis; prediksi risiko diabetes |
-| 4 | Pendidikan Berkualitas | Prediksi risiko putus studi/performa siswa; analisis ulasan pembelajaran (teks) |
-| 5 | Kesetaraan Gender | Deteksi ujaran kebencian atau bias gender pada teks |
-| 6 | Air Bersih dan Sanitasi Layak | Prediksi kelayakan/kualitas air minum (tabular) |
-| 7 | Energi Bersih dan Terjangkau | Forecasting konsumsi atau produksi energi (time series) |
-| 8 | Pekerjaan Layak dan Pertumbuhan Ekonomi | Klasifikasi lowongan kerja atau prediksi pengangguran |
-| 9 | Industri, Inovasi, dan Infrastruktur | Deteksi kerusakan jalan (image); predictive maintenance |
-| 10 | Berkurangnya Kesenjangan | Pengenalan bahasa isyarat (image); analisis akses layanan publik |
-| 11 | Kota dan Permukiman yang Berkelanjutan | Prediksi kualitas udara kota; prediksi kepadatan lalu lintas |
-| 12 | Konsumsi dan Produksi yang Bertanggung Jawab | Klasifikasi jenis sampah (image); prediksi limbah makanan |
-| 13 | Penanganan Perubahan Iklim | Prediksi curah hujan/suhu; deteksi titik api atau kebakaran hutan |
-| 14 | Ekosistem Lautan | Klasifikasi spesies ikan; deteksi sampah laut atau kesehatan terumbu karang |
-| 15 | Ekosistem Daratan | Klasifikasi spesies flora/fauna; deteksi deforestasi dari citra |
-| 16 | Perdamaian, Keadilan, dan Kelembagaan yang Tangguh | Deteksi hoaks/berita palsu (teks); deteksi fraud |
-| 17 | Kemitraan untuk Mencapai Tujuan | Sistem rekomendasi kolaborasi/mitra; analisis data terbuka pemerintah |
+Rachmawati, O. C. R., & Darmawan, Z. M. E. (2024). The Comparison of Deep Learning Models for Indonesian Political Hoax News Detection. CommIT Journal, 18(2), 123–135. https://doi.org/10.21512/commit.v18i2.10929
 
----
-
-## LAMPIRAN B. FORMULIR PENGAJUAN IDE (DIKUMPULKAN PADA CHECKPOINT 1)
-
-| Komponen | Isian Mahasiswa |
-|----------|-----------------|
-| Nama / NIM | [ ... ] |
-| Judul ide | [ ... ] |
-| SDG & target yang dipilih | [ ... ] |
-| Masalah nyata yang diangkat | [ ... ] |
-| Tugas ML (Target & jenis tugas) | [ ... ] |
-| Objective & metrik utama | [ ... ] |
-| Dataset (sumber, URL, ukuran, jenis data) | [ ... ] |
-| Rencana tiga model (baseline / advanced / deep learning) | [ ... ] |
-| Risiko & pertimbangan etika (bias, privasi) | [ ... ] |
-| Referensi awal (minimal 2) | [ ... ] |
-
-**Kriteria persetujuan dosen:**
-- [ ] Ide berasal dari mahasiswa dan tidak duplikat
-- [ ] Selaras jelas dengan satu SDG dan targetnya
-- [ ] Dapat dirumuskan sebagai masalah ML dengan target yang jelas
+United Nations. (2015). Transforming our world: The 2030 Agenda for Sustainable Development. https://sdgs.un.org/2030agenda
 - [ ] Dataset tersedia, legal/etis digunakan, dan cukup besar
 - [ ] Layak untuk tiga model termasuk deep learning dalam 6 minggu
