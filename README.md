@@ -2033,23 +2033,21 @@ Notebook Data Preparation menghasilkan 4.693 data testing, sedangkan ringkasan e
 
 Perbandingan berikut menggunakan hasil validation yang tersedia pada laporan eksperimen. Hasil testing ketiga model belum seluruhnya tersedia, sehingga tabel ini merupakan perbandingan sementara dan bukan perbandingan final berdasarkan test set.
 
-| Model | Accuracy Validation | Precision Hoaks | Recall Hoaks | F1-Score Hoaks | Macro F1-Score |
+| Model | Accuracy Validation | Precision Hoaks | Recall Hoaks | F1-Score Hoaks |
 |---|---:|---:|---:|---:|---:|
-| Multinomial Naive Bayes (Tuned) | 0.9427 | Belum dilaporkan setelah tuning | Belum dilaporkan setelah tuning | Belum dilaporkan setelah tuning | 0.9357 |
-| SVM (Hasil Tuning) | 0.9506 | 0.8985 | 0.9587 | 0.9276 | 0.9450 |
-| BiLSTM (Exp-5) | 0.9589 | 0.9233 | 0.9549 | 0.9388 | Belum dilaporkan untuk eksperimen ini |
+| Multinomial Naive Bayes (Tuned) | 0.9431 | 0.9023 | 0.9285 | 0.9152  |
+| SVM (Hasil Tuning) | 0.9450 | 0.8898 | 0.9517 | 0.9197 |
+| BiLSTM (Exp-5) | 0.9544 | 0.9272 | 0.9356 | 0.9314 |
 
 ### Analisis Perbandingan
 
-1. **Multinomial Naive Bayes** menghasilkan Accuracy validation sebesar 0.9427 dan Macro F1-Score sebesar 0.9357. Model ini digunakan sebagai baseline karena sederhana dan memiliki waktu training baseline yang relatif singkat. Setelah tuning, peningkatan F1 Macro validation hanya sebesar 0.0001 dibandingkan baseline awal.
+1. **Multinomial Naive Bayes** menghasilkan Accuracy validation sebesar 0.9431 dan F1-Score Hoaks sebesar 0.9152. Model ini digunakan sebagai baseline karena sederhana dan memiliki waktu training baseline yang relatif singkat.
 
-2. **SVM** menghasilkan Accuracy validation sebesar 0.9506 dan Macro F1-Score sebesar 0.9450. Recall kelas Hoaks sebesar 0.9587 menjadi nilai yang menonjol, meskipun Precision Hoaks masih sebesar 0.8985.
+2. **SVM** menghasilkan Accuracy validation sebesar 0.9450 dan F1-Score Hoaks sebesar 0.9197. Recall kelas Hoaks sebesar 0.9517 menjadi nilai yang menonjol, meskipun Precision Hoaks masih sebesar 0.8985.
 
-3. **BiLSTM** pada eksperimen Exp-5 menghasilkan Accuracy validation sebesar 0.9589 dan F1-Score Hoaks sebesar 0.9388. Nilai tersebut merupakan nilai terbaik untuk F1-Score Hoaks di antara sembilan eksperimen BiLSTM.
+3. **BiLSTM** pada eksperimen Exp-5 menghasilkan Accuracy validation sebesar 0.9544 dan F1-Score Hoaks sebesar 0.9314. Nilai tersebut merupakan nilai terbaik untuk F1-Score Hoaks di antara sembilan eksperimen BiLSTM.
 
-Berdasarkan metrik validation yang tersedia, BiLSTM Exp-5 memperoleh Accuracy tertinggi dibandingkan angka validation MNB dan SVM yang tercatat. BiLSTM juga menghasilkan F1-Score Hoaks sebesar 0.9388, lebih tinggi daripada F1-Score Hoaks SVM sebesar 0.9276.
-
-Namun, Macro F1-Score validation BiLSTM pada eksperimen tersebut belum tersedia, sehingga perbandingan Macro F1 ketiga model belum dapat dilakukan secara lengkap.
+Berdasarkan metrik validation yang tersedia, BiLSTM Exp-5 memperoleh Accuracy tertinggi dibandingkan angka validation MNB dan SVM yang tercatat. BiLSTM juga menghasilkan F1-Score Hoaks sebesar 0.9314, lebih tinggi daripada F1-Score Hoaks SVM sebesar 0.9197.
 
 ### Perbandingan Waktu Komputasi
 
